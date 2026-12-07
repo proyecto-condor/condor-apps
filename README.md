@@ -43,6 +43,8 @@ Las apps de Cóndor para **Android** e **iOS**: el escudo que vive en el bolsill
 | **Experiencia** | Instalar, aceptar un permiso y listo. Sin cuentas, sin registro, sin pantallas que revisar. |
 | **Meta** | Que funcione en un Android de gama baja sin que el usuario note la diferencia en batería ni en datos. |
 
+📚 **Documentación:** [arquitectura](docs/architecture.md) · [spec del primer alcance](docs/specs/) · [decisiones (ADR)](docs/adr/) · [reglas de código](CLAUDE.md)
+
 <a id="por-que"></a>
 
 ## 🦅 Por qué existe
