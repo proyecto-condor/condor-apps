@@ -14,5 +14,9 @@ thiserror.workspace = true
 [dev-dependencies]
 criterion.workspace = true
 
+[[bench]]
+name = "match_domain"
+harness = false
+
 [lints]
 workspace = true
