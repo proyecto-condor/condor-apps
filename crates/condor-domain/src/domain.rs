@@ -10,8 +10,11 @@ pub struct Domain(String);
 
 impl Domain {
     pub fn parse(input: &str) -> Result<Self, DomainError> {
-        let without_root = input.strip_suffix('.').unwrap_or(input);
-        let ascii = idna::domain_to_ascii(without_root).map_err(|_| DomainError::InvalidDomain)?;
+        // The root dot is stripped after IDNA mapping, which turns `。` and other full stops into `.`.
+        let mut ascii = idna::domain_to_ascii(input).map_err(|_| DomainError::InvalidDomain)?;
+        if ascii.ends_with('.') {
+            ascii.pop();
+        }
         if !is_valid_ascii_domain(&ascii) {
             return Err(DomainError::InvalidDomain);
         }
@@ -69,6 +72,7 @@ mod tests {
     #[test]
     fn removes_trailing_dot() {
         assert_eq!(parsed("falso.com."), "falso.com");
+        assert_eq!(parsed("falso\u{3002}com\u{3002}"), "falso.com");
     }
 
     #[test]
