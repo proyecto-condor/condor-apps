@@ -9,17 +9,11 @@ repository = "https://github.com/proyecto-condor/condor-apps"
 publish = false
 
 [workspace.dependencies]
-condor-domain = { path = "crates/condor-domain" }
-condor-engine = { path = "crates/condor-engine" }
-condor-dns = { path = "crates/condor-dns" }
-condor-adapters = { path = "crates/condor-adapters" }
-
 idna = "1"
 sha2 = "0.10"
 thiserror = "2"
 
 criterion = { version = "0.5", default-features = false }
-toml = { version = "0.8", default-features = false, features = ["parse"] }
 
 [workspace.lints.rust]
 unsafe_code = "deny"

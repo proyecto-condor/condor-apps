@@ -105,10 +105,6 @@ checksum = "e0921b3876b3a1df8a1c9f912e7f94342458022c2e84288015893d83c4d62a79"
 [[package]]
 name = "condor-adapters"
 version = "0.1.0"
-dependencies = [
- "condor-domain",
- "condor-engine",
-]
 
 [[package]]
 name = "condor-dns"
@@ -127,19 +123,10 @@ dependencies = [
 [[package]]
 name = "condor-engine"
 version = "0.1.0"
-dependencies = [
- "condor-domain",
-]
 
 [[package]]
 name = "condor-ffi"
 version = "0.1.0"
-dependencies = [
- "condor-adapters",
- "condor-dns",
- "condor-domain",
- "condor-engine",
-]
 
 [[package]]
 name = "cpufeatures"
