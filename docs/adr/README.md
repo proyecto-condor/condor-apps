@@ -9,3 +9,5 @@ Léelas antes de tocar su área. Para proponer una, copia la [plantilla](0000-pl
 | [0003](0003-filtrado-dns-local-en-android.md) | Filtrado DNS local con VpnService en Android | Propuesta |
 | [0004](0004-ios-despues-de-android.md) | iOS después de Android | Propuesta |
 | [0005](0005-senales-anonimas.md) | Señales anónimas: solo hash y hora | Propuesta |
+| [0006](0006-english-for-code-and-docs.md) | English for code and docs, Spanish only for what people read | Accepted |
+| [0007](0007-condor-wide-working-rules.md) | Cóndor-wide working rules | Accepted |

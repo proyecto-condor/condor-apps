@@ -16,9 +16,11 @@ Proyecto Cóndor ("un mundo sin fraude") blocks phishing sites and malware downl
 
 ## Language
 
-- Code, identifiers, file names, comments, commit messages, branch names and PR titles: **English**.
-- Docs (`README`, `docs/`), issues, PR descriptions and user-facing text: **neutral Spanish**.
-- When you touch a file with Spanish identifiers, translate them.
+See [ADR 0006](docs/adr/0006-english-for-code-and-docs.md).
+
+- **English**: code, identifiers, file names, comments, commits, branches, PR titles and descriptions, and every doc (`README`, `docs/`, ADRs, folder READMEs, this file).
+- **Neutral Spanish only for what end users read**: UI strings live only in the platform string resources (`strings.xml`, `Localizable.strings`), in neutral Spanish.
+- An existing Spanish doc or identifier is translated, whole, in the change that touches it.
 
 ## Design rules
 
@@ -98,3 +100,14 @@ ios/                     thin Swift shell: container app + PacketTunnel extensio
 - The FFI surface stays minimal: a new function needs a UI that truly can't live without it.
 - Targets: Android 8+, low-end devices, < 30 MB RAM, no noticeable battery impact.
 - Android service process name: `condor-mobile`.
+
+## Cóndor-wide rules
+
+From [ADR 0007](docs/adr/0007-condor-wide-working-rules.md); they apply in every Cóndor repo.
+
+- **Honest numbers.** Every number or claim shown comes from data with a source. No estimates or placeholders; if the real figure doesn't exist, show another true one or nothing.
+- **Defanged for people.** Malicious addresses in any human text are `hxxps://…[.]…`, never clickable.
+- **One look.** Brand kit in `condor-web/brands/`, visual language in `condor-web/DESIGN.md`. The logo is one SVG, no tile behind it; color only with meaning.
+- **See it before you hand it off.** Anything people see (every app screen, notification and store listing): render or screenshot it on phone and desktop, judge against `DESIGN.md`, fix, repeat. No help text, no decorative emoji, no exclamation marks.
+- **Named processes**: the Android service is `condor-mobile`; any other long-running process gets its own `condor-<role>`.
+- **Done**: `cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test && cargo deny check`, plus the Android/iOS build and tests of the layer you touched.
