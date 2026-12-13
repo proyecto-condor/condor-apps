@@ -75,7 +75,7 @@ class DnsVpnService : VpnService() {
                 core.start()
                 val network = connectivity.activeNetwork?.takeIf { it.networkHandle == ready.networkHandle }
                     ?: throw IOException("Original network unavailable")
-                OriginalDnsForwarder(InetSocketAddress(ready.dnsServers.first(), 53)) { socket ->
+                OriginalDnsForwarder(ready.dnsServers.map { InetSocketAddress(it, 53) }) { socket ->
                     if (!protect(socket)) throw IOException("Cannot protect DNS socket")
                     network.bindSocket(socket)
                 }.use { dns ->

@@ -7,7 +7,7 @@ load error never becomes a protected label.
 
 `DnsVpnService` is a first IPv4/UDP DNS transport. It establishes only a /32 route
 to its virtual DNS address, permits IPv6 traffic to bypass the tunnel, and binds
-protected upstream sockets to the original network and its first DNS server.
+protected upstream sockets to the original network and its DNS servers in preference order.
 A/AAAA queries both travel through the IPv4 virtual resolver; the upstream
 resolver itself can be IPv4 or IPv6. Domain decisions remain in Rust. Network
 loss, changed DNS configuration, private DNS, revoked consent, malformed packets,
@@ -28,7 +28,7 @@ safe refusal, not live protection. The active state is published only after
 
 Limitations before AD-1/AD-3 completion: TCP DNS, IP options/fragments and other
 unsupported packets currently close the tunnel (fail open). There is no TCP
-session implementation, resolver retry/failover, automatic reconnect or boot
+session implementation, automatic reconnect or boot
 receiver yet. Always-on is explicitly disabled so Android cannot offer a lockdown
 configuration that contradicts this increment's fail-open behavior. Serial query
 handling, memory, latency and battery still need real-device validation. A lost
@@ -69,4 +69,7 @@ without starting a VPN, loss of all network connectivity shows the offline state
 and restoring the original network restores its readiness message. Network
 settings were restored after the test. The active tunnel and consent-acceptance
 paths have not been device-validated, because the verified-list dependency is
-absent. Transport tests additionally verify cancellation of a pending UDP receive.
+absent. Transport tests verify cancellation of a pending UDP receive and fallback to the
+next original resolver when the first times out, within a shared two-second
+receive budget. Invalid responses and socket preparation failures do not trigger
+fallback. No public resolver is substituted.

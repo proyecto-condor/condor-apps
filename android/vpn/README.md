@@ -41,10 +41,16 @@ fragments, IP options, malformed lengths and corrupt checksums throw an address-
 error, which the app handles by closing the tunnel. IPv4 response UDP checksums
 are zero (permitted by IPv4); header checksums are calculated.
 
-`OriginalDnsForwarder` uses a connected, bound/protected UDP socket, a two-second
-timeout, a single in-flight query and transaction/response checks. It never
-substitutes a public resolver. Closing the transport also closes the pending
-socket. Tests use loopback fake UDP peers, never a real DNS service.
+`OriginalDnsForwarder` uses connected, bound/protected UDP sockets, a single
+in-flight query and transaction/response checks. It tries the original network's
+resolvers in preference order, advancing only on a receive timeout or an
+unreachable port. A two-second monotonic receive budget is shared across the
+remaining servers. Every socket is prepared before connecting; preparation
+failures and invalid responses abort rather than trying another resolver.
+It never substitutes a public resolver or retries a server in the same exchange.
+Closing the transport closes the pending socket and prevents another attempt.
+Tests use loopback fake UDP peers to verify failover, exhaustion, preference,
+cancellation and refusal, never a real DNS service.
 
 This transport is not a complete VPN acceptance implementation. See `app/README.md`
 for the signed-list activation gate and the remaining TCP/recovery/device tests.
