@@ -1,18 +1,19 @@
-# `.github/workflows`
+# Workflows
 
-Integración continua en GitHub Actions. El repositorio es público, así que no consume minutos.
+CI runs on pull requests and pushes to `main` without path filters, so required
+checks always report. The public repository uses GitHub-hosted runners.
 
-| Workflow | Cuándo corre | Qué revisa |
-|---|---|---|
-| [`rust.yml`](rust.yml) | Todo PR y push a `main` (sin filtro de rutas: son checks obligatorios) | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` y `cargo deny check bans licenses sources` |
-| [`security.yml`](security.yml) | Todo PR y push a `main` | Secretos en el historial con gitleaks |
-| [`security.yml`](security.yml) | Lunes a las 11:17 UTC y a mano | Vulnerabilidades nuevas en dependencias (`cargo deny check advisories`) |
+| Workflow | Checks |
+| --- | --- |
+| `rust.yml` | Rust formatting, clippy, tests and dependency license/source checks. |
+| `android.yml` | Android network library lint, unit tests and debug AAR build. |
+| `security.yml` | Gitleaks on PRs and pushes; dependency advisories weekly and manually. |
 
-## Reglas
+Actions are pinned to commit SHAs. Permissions are minimal (`contents: read`) and
+checkout does not persist credentials. Only superseded PR runs are cancelled.
+Rust is pinned in `rust-toolchain.toml`; changing it needs its own PR. Android
+versions and local commands are documented in `android/README.md`.
 
-- Cada action se fija por el SHA del commit, con la versión en un comentario. Nunca `@v4` ni `@main`.
-- Permisos mínimos: `contents: read`, sin credenciales persistidas en el checkout.
-- La versión de Rust está fijada en `rust-toolchain.toml`; subirla va en un PR propio.
-- Solo se cancelan corridas viejas de un mismo PR, nunca las de `main`.
-- Lo que corre en CI se puede correr igual en local; el comando de "terminado" está en `CLAUDE.md`.
-- El benchmark no corre aquí: los runners compartidos dan tiempos que no sirven para comparar.
+The gitleaks binary is downloaded and checksum-verified without the paid
+organization action. Benchmarks run outside shared CI runners. No signing keys,
+release publishing or store credentials are involved in the Android library check.
