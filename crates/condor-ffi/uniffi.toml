@@ -1,0 +1,6 @@
+[bindings.kotlin]
+package_name = "org.proyectocondor.core"
+android = true
+generate_immutable_records = true
+# Android 8 lacks Reference.reachabilityFence (introduced at API 28).
+java_8_compatible = true

@@ -14,3 +14,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "condor-android"
 include(":vpn")
+include(":core")
