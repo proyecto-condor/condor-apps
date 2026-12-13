@@ -8,13 +8,36 @@ block signals belong to the Rust crates, not this layer.
 `:vpn` is an Android library containing a read-only network preflight for issue #5
 (AD-1 and the private-DNS / competing-VPN risks). It does not create a VPN, intercept
 packets, send traffic, request VPN consent or claim that the device is protected.
-There is no installable app yet.
+`:app` is now an installable development shell showing an inactive state.
+It loads the Rust core but cannot activate protection yet.
 
 | Directory | Responsibility |
 | --- | --- |
 | `core/` | Generated UniFFI bridge and Rust native libraries. |
 | `vpn/` | Read the original default network and DNS configuration before VPN startup. |
-| `app/` | Planned single-screen app, VPN consent and local block page. |
+| `app/` | Executable status screen. VPN consent and block page remain planned. |
+
+## Run the app
+
+From the repository root:
+
+```sh
+./android/run --avd Pixel_6_Pro_API_35
+./android/run --build-only
+```
+
+Use the name of an AVD installed on your machine (`emulator -list-avds`). With
+no arguments, the command reuses the only running emulator or starts the first
+installed AVD. It never selects a physical device implicitly; use `--serial` for
+that. Multiple running emulators require an explicit selection.
+
+The command finds the standard macOS/Linux SDK location and, on macOS, Android
+Studio's bundled JDK when `JAVA_HOME` is unset. Environment variables take
+precedence. Android Studio can also open `android/`, select `app`, and press Run.
+
+APK: `android/app/build/outputs/apk/debug/app-debug.apk`. Re-run the command after
+code changes; it rebuilds, installs over the existing app and restarts it. This
+workflow does not provide Flutter/React Native hot reload.
 
 ## Build and test
 
@@ -37,7 +60,7 @@ unavailable until the signed-list adapter exists. No test list is shipped.
 ```sh
 cd android
 ./gradlew --no-daemon :vpn:lintDebug :vpn:testDebugUnitTest :vpn:assembleDebug \
-  :core:lintDebug :core:testDebugUnitTest :core:assembleDebug
+  :core:lintDebug :core:testDebugUnitTest :core:assembleDebug :app:lintDebug :app:assembleDebug
 ```
 
 Outputs: `vpn/build/outputs/aar/vpn-debug.aar` and

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">Cóndor</string>
+    <string name="status_inactive">Sin protección</string>
+    <string name="protection_pending">La protección todavía no está disponible.</string>
+    <string name="core_unavailable">Cóndor no pudo iniciarse. Cierra la app y vuelve a abrirla.</string>
+    <string name="privacy">Tu navegación es privada.</string>
+</resources>

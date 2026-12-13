@@ -1,0 +1,47 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="28dp">
+        <ImageView
+            android:layout_width="144dp"
+            android:layout_height="49dp"
+            android:layout_gravity="center_horizontal"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/wordmark"
+            android:scaleType="fitCenter" />
+        <Space android:layout_width="1dp" android:layout_height="64dp" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/status_inactive"
+            android:textColor="@color/ink"
+            android:textSize="34sp"
+            android:fontFamily="sans-serif-medium" />
+        <TextView
+            android:id="@+id/description"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/protection_pending"
+            android:textColor="@color/secondary"
+            android:textSize="17sp" />
+        <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_marginTop="48dp" android:layout_weight="1" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/hairline" />
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:text="@string/privacy"
+            android:textColor="@color/secondary"
+            android:textSize="14sp" />
+    </LinearLayout>
+</ScrollView>
