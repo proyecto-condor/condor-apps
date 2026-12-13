@@ -126,6 +126,10 @@ dependencies = [
 [[package]]
 name = "condor-engine"
 version = "0.1.0"
+dependencies = [
+ "condor-domain",
+ "thiserror",
+]
 
 [[package]]
 name = "condor-ffi"
