@@ -1,20 +1,20 @@
 # `condor-domain`
 
-Reglas puras, deterministas y sin IO. Se prueban con valores planos.
+Pure, deterministic rules with no IO. Tested with plain values.
 
-## Hecho
+## Done
 
-- `Domain`: dominio normalizado (minúsculas, punycode, sin punto final). No se construye uno inválido.
-- `DomainHash`: primeros 8 bytes del SHA-256 del dominio normalizado (DI-2).
-- `ThreatList`: hashes de dominios bloqueados y de dominios oficiales (excepciones), ordenados para búsqueda binaria.
-- `DomainError`: errores tipados (`InvalidDomain`, `VersionMismatch`, `VersionNotNewer`).
-- `match_domain`: ¿este dominio o alguno de sus padres (`a.b.falso.com` → `falso.com`) está en la lista? Si cualquier nivel es un dominio oficial, se permite: un dominio oficial nunca se bloquea.
+- `Domain`: a normalized domain (lowercase, punycode, no trailing dot). An invalid one cannot be built.
+- `DomainHash`: first 8 bytes of the SHA-256 of the normalized domain (DI-2).
+- `ThreatList`: hashes of blocked domains and of official domains (exceptions), sorted for binary search.
+- `DomainError`: typed errors (`InvalidDomain`, `VersionMismatch`, `VersionNotNewer`).
+- `match_domain`: is this domain or one of its parents (`a.b.falso.com` → `falso.com`) listed? If any level is an official domain, it is allowed: an official domain is never blocked.
+- `BlockSignal`: the only thing reported on a block (hash and hour). No URL, no device ID.
 
-## Planeado
+## Planned
 
-- Versión de la lista en `ThreatList` (llega con `ListDelta`).
-- `ListDelta::apply`: aplica altas y bajas; rechaza un delta que no parte de la versión actual.
-- `BlockSignal`: lo único que se reporta al bloquear (hash + hora redondeada). Sin URL, sin ID de dispositivo.
-- `DomainError`: falta `BadSignature` y los demás errores de `ListDelta`.
+- List version in `ThreatList` (arrives with `ListDelta`).
+- `ListDelta::apply`: applies additions and removals; rejects a delta that does not start at the current version.
+- `DomainError`: `BadSignature` and the rest of the `ListDelta` errors.
 
-Meta de rendimiento: `match_domain` en < 1 µs con la lista en memoria.
+Performance goal: `match_domain` under 1 µs with the list in memory.
