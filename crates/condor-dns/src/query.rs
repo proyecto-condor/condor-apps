@@ -1,10 +1,12 @@
+use std::fmt;
+
 use crate::{DnsError, Name};
 
 pub(crate) const HEADER_LEN: usize = 12;
 const QUESTION_TAIL_LEN: usize = 4;
 
 /// A standard query with exactly one question. Records after it, such as EDNS, are ignored.
-#[derive(Debug, Clone, Copy)]
+#[derive(Clone, Copy)]
 pub struct Query<'a> {
     pub(crate) id: [u8; 2],
     pub(crate) recursion_desired: bool,
@@ -51,5 +53,15 @@ impl<'a> Query<'a> {
 
     pub fn qtype(&self) -> u16 {
         self.qtype
+    }
+}
+
+impl fmt::Debug for Query<'_> {
+    // `question` holds the queried name's bytes, which are the user's browsing.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Query")
+            .field("qtype", &self.qtype)
+            .field("qclass", &self.qclass)
+            .finish_non_exhaustive()
     }
 }
