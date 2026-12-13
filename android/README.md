@@ -6,16 +6,17 @@ block signals belong to the Rust crates, not this layer.
 ## Current implementation
 
 `:vpn` is an Android library containing a read-only network preflight for issue #5
-(AD-1 and the private-DNS / competing-VPN risks). It does not create a VPN, intercept
-packets, send traffic, request VPN consent or claim that the device is protected.
-`:app` is now an installable development shell showing an inactive state.
-It loads the Rust core but cannot activate protection yet.
+(AD-1 and the private-DNS / competing-VPN risks). The library also provides tested IPv4/UDP transport primitives.
+`:app` now contains the consent flow and a preliminary DNS-only VpnService.
+It remains inactive because the real core rejects activation without a verified
+list. The screen reports network problems and supports rechecking. See
+`app/README.md` for TCP, recovery and real-device acceptance limitations.
 
 | Directory | Responsibility |
 | --- | --- |
 | `core/` | Generated UniFFI bridge and Rust native libraries. |
-| `vpn/` | Read the original default network and DNS configuration before VPN startup. |
-| `app/` | Executable status screen. VPN consent and block page remain planned. |
+| `vpn/` | Network preflight, IP/UDP framing and original-resolver transport. |
+| `app/` | Status/consent screen and preliminary DNS service; block page remains planned. |
 
 ## Run the app
 

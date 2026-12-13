@@ -17,6 +17,7 @@
             android:scaleType="fitCenter" />
         <Space android:layout_width="1dp" android:layout_height="64dp" />
         <TextView
+            android:id="@+id/status"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center"
@@ -33,6 +34,19 @@
             android:text="@string/protection_pending"
             android:textColor="@color/secondary"
             android:textSize="17sp" />
+        <Button
+            android:id="@+id/action"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="48dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="24dp"
+            android:paddingStart="28dp"
+            android:paddingEnd="28dp"
+            android:background="@drawable/action_background"
+            android:textColor="@color/paper"
+            android:textAllCaps="false"
+            android:text="@string/check_again" />
         <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_marginTop="48dp" android:layout_weight="1" />
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/hairline" />
         <TextView

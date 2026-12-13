@@ -1,6 +1,8 @@
 # Android entry point
 
-The exported launcher Activity reads core status only. No VPN or receiver is registered.
+The exported launcher Activity reads network/core status and requests consent only
+when ready. The non-exported VPN service requires BIND_VPN_SERVICE. No receiver
+is registered; always-on and automatic restart are not yet supported.
 
 `res/layout` owns the scrollable screen, `res/values` owns Spanish copy and theme
 tokens, and `res/drawable-nodpi` contains the unmodified official brand assets.

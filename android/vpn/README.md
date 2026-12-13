@@ -1,4 +1,4 @@
-# Android network preflight
+# Android network preflight and DNS transport
 
 `AndroidNetworkReadiness.read()` inspects the calling app's default network before
 Cóndor starts its own VPN. It requires the normal `ACCESS_NETWORK_STATE` permission
@@ -8,8 +8,8 @@ configuration or selects a public fallback resolver.
 `NetworkReadiness.Ready` carries the network handle and the original DNS addresses
 in preference order, including IPv6. It means only that this network configuration
 can be considered for the future DNS-only service, not that the user is protected.
-The caller must bind forwarding sockets to the original network and protect them
-from the VPN when the transport is implemented.
+The application service binds forwarding sockets to the original network and
+protects them from the VPN.
 
 Unavailable states:
 
@@ -34,3 +34,17 @@ References:
 - [LinkProperties private DNS contract](https://developer.android.com/reference/android/net/LinkProperties#getPrivateDnsServerName())
 - [ConnectivityManager default network](https://developer.android.com/reference/android/net/ConnectivityManager#getActiveNetwork())
 - [Issue #5](https://github.com/proyecto-condor/condor-apps/issues/5), AD-1 and the Android risks.
+
+`DnsPacket` validates the narrow IPv4/UDP tunnel framing and writes response
+headers. It never parses DNS names or decides whether to block. Unsupported TCP,
+fragments, IP options, malformed lengths and corrupt checksums throw an address-free
+error, which the app handles by closing the tunnel. IPv4 response UDP checksums
+are zero (permitted by IPv4); header checksums are calculated.
+
+`OriginalDnsForwarder` uses a connected, bound/protected UDP socket, a two-second
+timeout, a single in-flight query and transaction/response checks. It never
+substitutes a public resolver. Closing the transport also closes the pending
+socket. Tests use loopback fake UDP peers, never a real DNS service.
+
+This transport is not a complete VPN acceptance implementation. See `app/README.md`
+for the signed-list activation gate and the remaining TCP/recovery/device tests.
