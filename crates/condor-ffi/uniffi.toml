@@ -5,3 +5,5 @@ ffi_module_filename = "CondorCoreFFI"
 
 [bindings.kotlin]
 package_name = "org.proyectocondor.core"
+# Keeps the bindings off Java APIs that Android only has from 9.
+java_8_compatible = true

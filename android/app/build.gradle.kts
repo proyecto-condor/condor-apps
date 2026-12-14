@@ -22,6 +22,11 @@ android {
         }
     }
 
+    // JNA uses java.util.function, which Android only has from 7.
+    compileOptions {
+        isCoreLibraryDesugaringEnabled = true
+    }
+
     // One APK per processor: a phone only downloads the library it can run.
     splits {
         abi {
@@ -35,4 +40,5 @@ android {
 
 dependencies {
     implementation(project(":vpn"))
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_minimal:2.1.5")
 }

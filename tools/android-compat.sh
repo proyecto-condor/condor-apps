@@ -43,7 +43,7 @@ check() { # name, command...
   fi
 }
 shot() { "$adb" exec-out screencap -p >"$out/$1.png"; }
-screen() { "$adb" shell uiautomator dump /sdcard/condor.xml >/dev/null 2>&1 && "$adb" shell cat /sdcard/condor.xml; }
+screen() { "$adb" shell uiautomator dump /data/local/tmp/condor.xml >/dev/null 2>&1 && "$adb" shell cat /data/local/tmp/condor.xml; }
 # Waits until the screen shows the text.
 shows() {
   for _ in $(seq 1 20); do
@@ -97,7 +97,7 @@ tap "Activar protección"
 accept_vpn
 check "turns on" shows "Protección activa"
 check "a normal site still resolves" resolves example.com
-resolves "$listed"
+"$adb" shell ping -c 1 -W 3 "$listed" >/dev/null 2>&1
 check "counts and shows the blocked site" shows "pagos-banco[.]test"
 shot 2-on
 log
@@ -117,6 +117,8 @@ shot 4-settings
 "$adb" shell input keyevent KEYCODE_BACK
 
 if ((reboot)); then
+  # A reboot from adb can lose a permission the system has not written down yet.
+  "$adb" shell appops write-settings >/dev/null 2>&1
   "$adb" logcat -c 2>/dev/null
   "$adb" reboot
   "$adb" wait-for-device
