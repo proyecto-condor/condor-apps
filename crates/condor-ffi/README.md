@@ -1,12 +1,14 @@
 # `condor-ffi`
 
-Puente con Kotlin y Swift (UniFFI) y *composition root* del móvil: el único crate que instancia adaptadores.
+Status: **empty crate, nothing implemented yet** (tracked in [#5](https://github.com/proyecto-condor/condor-apps/issues/5)). The API below is the planned design.
 
-API expuesta, mínima a propósito:
+Bridge to Kotlin and Swift (UniFFI) and the mobile *composition root*: the only crate that instantiates adapters.
+
+Exposed API, minimal on purpose:
 
 - `start(config)` / `stop()`
 - `handle_dns_packet(bytes) -> bytes`
 - `sync_now()`
-- `status() -> Status` (versión de la lista, última sincronización, bloqueos de hoy)
+- `status() -> Status` (list version, last sync, blocks today)
 
-Si una función nueva no la necesita la UI de una sola pantalla, no entra.
+If a new function isn't needed by the single-screen UI, it doesn't go in.

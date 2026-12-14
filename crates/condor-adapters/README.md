@@ -1,13 +1,15 @@
 # `condor-adapters`
 
-Un módulo por puerto. Cada adaptador implementa exactamente un trait de `condor-engine`.
+Status: **empty crate, nothing implemented yet** (tracked in [#3](https://github.com/proyecto-condor/condor-apps/issues/3)). The table is the planned design.
 
-| Módulo | Implementa | Qué hace |
+One module per port. Each adapter implements exactly one `condor-engine` trait.
+
+| Module | Implements | What it does |
 |---|---|---|
-| `http_list_source` | `ListSource` | Descarga snapshots y deltas de `condor-backend`. |
-| `file_list_store` | `ListStore` | Guarda la lista en disco de forma atómica (escribe y renombra). |
-| `ed25519_verifier` | `SignatureVerifier` | Verifica la firma con la llave pública embebida en el binario. |
-| `http_signal_sink` | `SignalSink` | Envía señales anónimas en lote. |
-| `system_clock` | `Clock` | Reloj real. En pruebas se usa uno falso. |
+| `http_list_source` | `ListSource` | Downloads snapshots and deltas from `condor-backend`. |
+| `file_list_store` | `ListStore` | Stores the list on disk atomically (write, then rename). |
+| `ed25519_verifier` | `SignatureVerifier` | Verifies the signature with the public key embedded in the binary. |
+| `http_signal_sink` | `SignalSink` | Sends anonymous signals in a batch. |
+| `system_clock` | `Clock` | The real clock. Tests use a fake one. |
 
-Cada adaptador trae su doble falso en `fake.rs` para pruebas.
+Each adapter ships its fake double in `fake.rs` for tests.
