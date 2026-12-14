@@ -1,3 +1,3 @@
 # `tools`
 
-Scripts de compilación: `.aar` para Android, `.xcframework` para iOS, generación de bindings UniFFI. Cada uno explica su uso con `--help`.
+Build scripts: `.aar` for Android, `.xcframework` for iOS, UniFFI bindings generation. Each one explains its usage with `--help`.

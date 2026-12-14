@@ -1,18 +1,18 @@
 # `.github/workflows`
 
-Integración continua en GitHub Actions. El repositorio es público, así que no consume minutos.
+Continuous integration on GitHub Actions. The repository is public, so it consumes no minutes.
 
-| Workflow | Cuándo corre | Qué revisa |
+| Workflow | When it runs | What it checks |
 |---|---|---|
-| [`rust.yml`](rust.yml) | Todo PR y push a `main` (sin filtro de rutas: son checks obligatorios) | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` y `cargo deny check bans licenses sources` |
-| [`security.yml`](security.yml) | Todo PR y push a `main` | Secretos en el historial con gitleaks |
-| [`security.yml`](security.yml) | Lunes a las 11:17 UTC y a mano | Vulnerabilidades nuevas en dependencias (`cargo deny check advisories`) |
+| [`rust.yml`](rust.yml) | Every PR and push to `main` (no path filter: they are required checks) | `cargo fmt --check`, `cargo clippy -D warnings`, `cargo test` and `cargo deny check bans licenses sources` |
+| [`security.yml`](security.yml) | Every PR and push to `main` | Secrets in history with gitleaks |
+| [`security.yml`](security.yml) | Mondays at 11:17 UTC and manually | New vulnerabilities in dependencies (`cargo deny check advisories`) |
 
-## Reglas
+## Rules
 
-- Cada action se fija por el SHA del commit, con la versión en un comentario. Nunca `@v4` ni `@main`.
-- Permisos mínimos: `contents: read`, sin credenciales persistidas en el checkout.
-- La versión de Rust está fijada en `rust-toolchain.toml`; subirla va en un PR propio.
-- Solo se cancelan corridas viejas de un mismo PR, nunca las de `main`.
-- Lo que corre en CI se puede correr igual en local; el comando de "terminado" está en `CLAUDE.md`.
-- El benchmark no corre aquí: los runners compartidos dan tiempos que no sirven para comparar.
+- Each action is pinned by commit SHA, with the version in a comment. Never `@v4` or `@main`.
+- Minimal permissions: `contents: read`, no credentials persisted in the checkout.
+- The Rust version is pinned in `rust-toolchain.toml`; bumping it goes in its own PR.
+- Only old runs of the same PR are cancelled, never those of `main`.
+- What runs in CI can be run the same way locally; the "done" command is in `CLAUDE.md`.
+- The benchmark doesn't run here: shared runners give timings that are useless for comparison.

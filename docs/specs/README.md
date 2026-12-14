@@ -2,7 +2,7 @@
 
 | Spec | Status |
 |---|---|
-| [0001 · First scope](0001-apps-primer-alcance.md) | Draft. Written in Spanish; translated whole when next touched. |
+| [0001 · First scope](0001-apps-first-scope.md) | Draft. |
 
 Each spec states: goal, out of scope, requirements with IDs, acceptance criteria, milestones and open questions.
 

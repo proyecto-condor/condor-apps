@@ -1,6 +1,6 @@
 # `crates` · shared Rust core
 
-Cóndor's on-device brain. The mobile apps use it (through `condor-ffi`) and the desktop app consumes it as a git dependency (`condor-desktop`). See [ADR 0002](../docs/adr/0002-nucleo-rust-compartido.md).
+Cóndor's on-device brain. The mobile apps use it (through `condor-ffi`) and the desktop app consumes it as a git dependency (`condor-desktop`). See [ADR 0002](../docs/adr/0002-shared-rust-core.md).
 
 | Crate | Layer | May depend on | State (2026-12-13) |
 |---|---|---|---|

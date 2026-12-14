@@ -1,10 +1,10 @@
 # `android`
 
-Capa nativa delgada en Kotlin. Toda la lógica vive en `crates/`.
+Thin native layer in Kotlin. All logic lives in `crates/`.
 
-| Carpeta | Qué va |
+| Folder | What goes here |
 |---|---|
-| [`app/`](app/) | La única pantalla ("Estás protegido"), el permiso de VPN y la página de bloqueo. |
-| [`vpn/`](vpn/) | `VpnService` local: captura solo el tráfico DNS y se lo pasa al núcleo. El resto del tráfico no se toca ni sale del teléfono. |
+| [`app/`](app/) | The single screen ("You are protected"), the VPN permission and the block page. |
+| [`vpn/`](vpn/) | Local `VpnService`: captures only DNS traffic and hands it to the core. The rest of the traffic is not touched and does not leave the phone. |
 
-Objetivos: Android 8+ y gama baja; < 30 MB de RAM; impacto de batería imperceptible.
+Targets: Android 8+ and low-end devices; < 30 MB of RAM; imperceptible battery impact.

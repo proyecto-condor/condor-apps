@@ -1,10 +1,10 @@
 # `ios`
 
-Capa nativa delgada en Swift. Toda la lógica vive en `crates/`.
+Thin native layer in Swift. All logic lives in `crates/`.
 
-| Carpeta | Qué va |
+| Folder | What goes here |
 |---|---|
-| [`App/`](App/) | App contenedora: una pantalla de estado y la activación del filtro. |
-| [`PacketTunnel/`](PacketTunnel/) | Extensión `NEPacketTunnelProvider` que filtra DNS en el dispositivo. |
+| [`App/`](App/) | Container app: a status screen and the filter activation. |
+| [`PacketTunnel/`](PacketTunnel/) | `NEPacketTunnelProvider` extension that filters DNS on the device. |
 
-El mecanismo exacto está por validar (ver [ADR 0004](../docs/adr/0004-ios-despues-de-android.md)): Apple limita los filtros de contenido a dispositivos supervisados y no queremos enviar las consultas DNS a nuestro servidor.
+The exact mechanism is still to be validated (see [ADR 0004](../docs/adr/0004-ios-after-android.md)): Apple limits content filters to supervised devices and we don't want to send DNS queries to our server.

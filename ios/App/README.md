@@ -1,3 +1,3 @@
 # `ios/App`
 
-App contenedora en SwiftUI: una pantalla de estado y el botón para activar la protección la primera vez.
+Container app in SwiftUI: a status screen and the button to turn on protection the first time.

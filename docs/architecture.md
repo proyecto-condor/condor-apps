@@ -1,6 +1,6 @@
 # `condor-apps` architecture
 
-Cóndor on the phone: a **Rust core** that decides and **thin native layers** (Kotlin and Swift) that only connect to the operating system ([ADR 0001](adr/0001-nucleo-rust-y-capas-nativas-delgadas.md)).
+Cóndor on the phone: a **Rust core** that decides and **thin native layers** (Kotlin and Swift) that only connect to the operating system ([ADR 0001](adr/0001-rust-core-and-thin-native-layers.md)).
 
 ## Status as of 2026-12-13
 
@@ -40,7 +40,7 @@ flowchart TB
 | `condor-adapters` | HTTP, disk, signature, clock | `condor-engine`, `condor-domain` |
 | `condor-ffi` | Mobile *composition root* and API for Kotlin/Swift | Everything |
 
-`condor-desktop` reuses the core ([ADR 0002](adr/0002-nucleo-rust-compartido.md)).
+`condor-desktop` reuses the core ([ADR 0002](adr/0002-shared-rust-core.md)).
 
 ## Hot path: one DNS query
 
@@ -60,6 +60,6 @@ None of this does its own network IO or allocates more than needed: it is the co
 ## Privacy by design
 
 - The decision is made on the phone. No DNS query or URL is sent to any server.
-- The only thing that leaves is the anonymous signal of a block: an 8-byte hash of the blocked domain and a rounded hour ([ADR 0005](adr/0005-senales-anonimas.md)).
+- The only thing that leaves is the anonymous signal of a block: an 8-byte hash of the blocked domain and a rounded hour ([ADR 0005](adr/0005-anonymous-signals.md)).
 
 The rules for writing code are in [`CLAUDE.md`](../CLAUDE.md).

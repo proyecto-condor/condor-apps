@@ -1,6 +1,6 @@
 # `android/app`
 
-- Instalación de 1 paso: abrir, aceptar el permiso de VPN, listo.
-- Una pantalla de estado. Sin cuentas, ajustes ni notificaciones salvo la persistente que exige Android para un servicio en primer plano.
-- Página de bloqueo: "Cóndor bloqueó este sitio porque suplanta a {marca}".
-- Textos en español neutro, sin jerga técnica.
+- One-step install: open, accept the VPN permission, done.
+- A single status screen. No accounts, settings or notifications except the persistent one Android requires for a foreground service.
+- Block page: "Cóndor bloqueó este sitio porque suplanta a {marca}" (user-facing text, in Spanish).
+- User-facing text in neutral Spanish, no technical jargon.

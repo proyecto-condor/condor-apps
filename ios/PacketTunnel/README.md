@@ -1,3 +1,3 @@
 # `ios/PacketTunnel`
 
-Extensión de red que recibe los paquetes DNS y los pasa al núcleo Rust (`condor-ffi`). Límite de memoria de extensiones de iOS: el núcleo debe caber holgado.
+Network extension that receives the DNS packets and passes them to the Rust core (`condor-ffi`). iOS extension memory limit: the core must fit comfortably.

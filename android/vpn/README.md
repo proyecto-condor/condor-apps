@@ -1,5 +1,5 @@
 # `android/vpn`
 
-`VpnService` que configura un DNS virtual, lee los paquetes DNS, los pasa a `condor-ffi::handle_dns_packet` y reenvía las consultas permitidas al DNS original.
+`VpnService` that sets up a virtual DNS, reads the DNS packets, passes them to `condor-ffi::handle_dns_packet` and forwards the allowed queries to the original DNS.
 
-Riesgos conocidos: choca con otra VPN activa; el "DNS privado" estricto de Android puede saltarse el filtro. Ver la spec.
+Known risks: it conflicts with another active VPN; Android's strict "Private DNS" can bypass the filter. See the spec.
