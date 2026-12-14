@@ -110,10 +110,16 @@ log
 
 # Before Android 7 there is no `cmd statusbar`, and adb does not report that it failed.
 if ((api >= 24)); then "$adb" shell cmd statusbar expand-notifications >/dev/null 2>&1
-else "$adb" shell service call statusbar 1 >/dev/null; fi
+else
+  # Android 5 leaves the shade half open while animations are off.
+  "$adb" shell input keyevent KEYCODE_HOME
+  "$adb" shell settings put global animator_duration_scale 1
+  "$adb" shell service call statusbar 1 >/dev/null
+fi
 check "notifies the block" shows "Sitio bloqueado"
 shot 3-notification
 "$adb" shell input keyevent KEYCODE_BACK
+"$adb" shell settings put global animator_duration_scale 0
 
 memory=$("$adb" shell dumpsys meminfo "$app:condor_mobile" | grep -m1 -E "TOTAL" | awk '{for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+$/) { print $i; exit }}')
 echo "info  VPN process memory (PSS): ${memory:-unknown} KB" | tee -a "$result"
