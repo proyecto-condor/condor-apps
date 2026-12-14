@@ -37,7 +37,9 @@ Accounts, settings, statistics for the user, file antivirus, ad blocking, parent
 | ID | Requirement |
 |---|---|
 | IO-1 | Validate the mechanism (local network extension) that blocks without sending queries to our server. |
-| IO-2 | Same experience: one screen, one permission. |
+| IO-2 | Same experience: one screen, one permission (VPN), plus notifications for blocks, asked in the same step. A settings sheet (gear) holds the opt-in "Enviar sitios nuevos para revisión" ([ADR 0010](../adr/0010-opt-in-contribution-of-rare-domains-and-sms-links.md)) and how to turn on the optional SMS filter, which iOS enables in its own Settings. |
+| IO-3 | Block experience without a block page (AD-4 on iOS): a local notification with the defanged site, and the last block and today's list in the app. Nothing leaves the phone ([ADR 0009](../adr/0009-ios-local-dns-packet-tunnel.md)). |
+| IO-4 | Optional SMS filter: messages from unknown senders whose links are on the list go to Junk, decided offline. No message, sender or link leaves the phone (iOS forbids the extension from sharing data, ADR 0010). |
 
 ## 6. Acceptance criteria
 

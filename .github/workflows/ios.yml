@@ -2,10 +2,10 @@ name: ios
 
 on:
   pull_request:
-    paths: ["ios/**", "crates/**", "tools/build-ios-xcframework.sh", "tests/fixtures/lists/**", "Cargo.*", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "crates/**", "tools/build-ios-xcframework.sh", "tests/fixtures/lists/**", "data/**", "Cargo.*", ".github/workflows/ios.yml"]
   push:
     branches: [main]
-    paths: ["ios/**", "crates/**", "tools/build-ios-xcframework.sh", "tests/fixtures/lists/**", "Cargo.*", ".github/workflows/ios.yml"]
+    paths: ["ios/**", "crates/**", "tools/build-ios-xcframework.sh", "tests/fixtures/lists/**", "data/**", "Cargo.*", ".github/workflows/ios.yml"]
 
 permissions:
   contents: read

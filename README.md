@@ -34,22 +34,22 @@
 
 ## Project status
 
-**As of 2026-12-13: Cóndor is in early development with no public release yet. In this repo the Rust core of the filter works and is tested, and the iOS app exists: built and tested in the iOS Simulator in mock mode, not yet run on an iPhone. Android is paused ([ADR 0008](docs/adr/0008-ios-first-android-paused.md)).**
+**As of 2026-12-13: Cóndor is in early development with no public release yet. In this repo the Rust core of the filter works and is tested, and the iOS app exists (dark, Liquid Glass, local block notifications, an SMS filter and opt-in contribution of rare domains): built and tested in the iOS Simulator in mock mode, not yet run on an iPhone. Android is paused ([ADR 0008](docs/adr/0008-ios-first-android-paused.md)).**
 
 **Works today** (on `main`):
 
-- [`condor-domain`](crates/condor-domain/): domain normalization, 8-byte SHA-256 hashes, `ThreatList` and `match_domain` (checks parent domains, never blocks official domains), `BlockSignal`, `ListSnapshot`, `DailyBlocks`. Requirements CO-1 to CO-3.
+- [`condor-domain`](crates/condor-domain/): domain normalization, 8-byte SHA-256 hashes, `ThreatList` and `match_domain` (checks parent domains, never blocks official domains), `BlockSignal`, `ListSnapshot`, `DailyBlocks`, today's blocked sites and block-notice throttling; registrable domains by the Public Suffix List, `extract_links` (SMS text, defanged and obfuscated forms included), the rare-domain rule and the popular-domains set. Requirements CO-1 to CO-3.
 - [`condor-dns`](crates/condor-dns/): parses DNS queries and writes blocking answers, with tests on packets recorded from the Windows DNS client and c-ares and on mutated packets.
-- [`condor-engine`](crates/condor-engine/): `check_domain`, `record_block`, `flush_signals` and `sync_list` (whole lists, no signature yet). CO-4 partly, CO-5 and CO-6.
-- [`condor-adapters`](crates/condor-adapters/): file list store (atomic write and rename), list source from a file shipped with the app, local signal sink (nothing leaves the device), system clock; each with a fake.
+- [`condor-engine`](crates/condor-engine/): `check_domain`, `record_block`, `flush_signals` and `sync_list` (whole lists, no signature yet); `contribute_visit`, `submit_candidates` and `classify_message`. CO-4 partly, CO-5 and CO-6.
+- [`condor-adapters`](crates/condor-adapters/): file list store (atomic write and rename), list source from a file shipped with the app, local signal sink (nothing leaves the device), candidate queue and seen store (bounded, cross-process lock), HTTP candidate sink for `POST /ingestion/submit-candidates` and a local one for mock mode, system clock; each with a fake.
 - [`condor-ffi`](crates/condor-ffi/): UniFFI bridge (`CondorCore`: start, handle DNS packet, relay answer, sync, status, stop) and IP/UDP framing. Core memory: 11.5 MB peak with a 1,000,000-entry list (macOS, [measurement](crates/condor-ffi/README.md#memory)).
-- [`ios/`](ios/): SwiftUI app (one screen, one permission) and a `NEPacketTunnelProvider` extension that carries only DNS ([ADR 0009](docs/adr/0009-ios-local-dns-packet-tunnel.md)). `tools/build-ios-xcframework.sh` builds the core for iOS.
+- [`ios/`](ios/): SwiftUI app (one power control, glass status, a settings sheet), a `NEPacketTunnelProvider` extension that carries only DNS and posts a local notification per block ([ADR 0009](docs/adr/0009-ios-local-dns-packet-tunnel.md)), and an SMS filter extension that sends messages with listed links to Junk, offline. Opt-in "Enviar sitios nuevos para revisión" ([ADR 0010](docs/adr/0010-opt-in-contribution-of-rare-domains-and-sms-links.md)), off by default. `tools/build-ios-xcframework.sh` builds the core for iOS.
 - CI: [`rust.yml`](.github/workflows/rust.yml) (fmt, clippy `-D warnings`, test, cargo deny), [`ios.yml`](.github/workflows/ios.yml) (xcframework + simulator build) and [`security.yml`](.github/workflows/security.yml) (gitleaks, weekly advisories).
-- 93 Rust tests pass with `cargo test`, plus one iOS UI test in mock mode.
+- 157 Rust tests pass with `cargo test`, plus one iOS UI test in mock mode.
 
-**Verified in the iOS Simulator (mock mode)**: the app builds and runs; turning protection on starts the real Rust core in the app, which loads the shipped test list, answers four fake queries and reports 2 blocked today, list version 1 and today's sync date; light, dark and large Dynamic Type render. The generic iOS device build compiles (unsigned).
+**Verified in the iOS Simulator (mock mode)**: the app builds and runs; turning protection on starts the real Rust core in the app, which loads the shipped test list, answers seven fake queries, blocks a late one a few seconds later and posts its notification, and reports 3 blocked today, the last block, list version 1 and today's sync date; with the opt-in on, the core counts one rare domain for review and sends nothing (no internet socket opened, checked with `lsof`). The generic iOS device build compiles (unsigned).
 
-**Not verified yet (needs a real iPhone and a team with the Network Extension capability)**: the VPN permission prompt, the packet tunnel itself, blocking in Safari and other apps, forwarding to `1.1.1.1`, the extension's memory and the added DNS latency ([#8](https://github.com/proyecto-condor/condor-apps/issues/8)).
+**Not verified yet (needs a real iPhone and a team with the Network Extension capability)**: the VPN permission prompt, the packet tunnel itself, blocking in Safari and other apps, forwarding to `1.1.1.1`, notifications posted from the tunnel, the SMS filter, uploads of rare domains (also waiting for `condor-backend` to serve `/ingestion/submit-candidates`), the extensions' memory and the added DNS latency ([#8](https://github.com/proyecto-condor/condor-apps/issues/8)).
 
 **In progress** (open issues):
 
@@ -73,11 +73,15 @@ tools/build-ios-xcframework.sh && open ios/Condor.xcodeproj   # scheme "Condor (
 
 ### Screenshots
 
-iOS Simulator, mock mode (`-CondorMocks YES`); blocking itself runs in the Network Extension and needs a real iPhone.
+iPhone 17 Pro simulator, mock mode (`-CondorMocks YES`), `*.test` domains only. Blocking, the SMS filter and uploads run in extensions and need a real iPhone.
 
-| Off | On | Off, dark | On, dark |
-|---|---|---|---|
-| <img src=".github/assets/screenshots/ios-off.png" width="200" alt="Cóndor on iOS: protection off, one button to turn it on"> | <img src=".github/assets/screenshots/ios-on.png" width="200" alt="Cóndor on iOS: protection on, 2 sites blocked today, list version 1"> | <img src=".github/assets/screenshots/ios-off-dark.png" width="200" alt="Cóndor on iOS in dark mode: protection off"> | <img src=".github/assets/screenshots/ios-on-dark.png" width="200" alt="Cóndor on iOS in dark mode: protection on"> |
+| Off | Connecting | On |
+|---|---|---|
+| <img src=".github/assets/screenshots/ios-off.png" width="230" alt="Cóndor on iOS: protection off, one power control"> | <img src=".github/assets/screenshots/ios-connecting.png" width="230" alt="Cóndor on iOS: Activando, the ring turns"> | <img src=".github/assets/screenshots/ios-on.png" width="230" alt="Cóndor on iOS: protection on, last block login[.]pagos-banco[.]test, 3 sites blocked today, list version 1"> |
+
+| Block notification | Blocked today | Settings |
+|---|---|---|
+| <img src=".github/assets/screenshots/ios-notification.png" width="230" alt="Cóndor on iOS: notification Sitio bloqueado, login[.]pagos-banco[.]test"> | <img src=".github/assets/screenshots/ios-blocked.png" width="230" alt="Cóndor on iOS: today's blocked sites, defanged"> | <img src=".github/assets/screenshots/ios-settings.png" width="230" alt="Cóndor on iOS: settings sheet with the opt-in and the SMS filter"> |
 
 | Repo | State as of 2026-12-13 (from its GitHub) |
 |---|---|

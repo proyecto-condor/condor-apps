@@ -1,6 +1,6 @@
 # 0005 · Anonymous signals: only hash and hour
 
-- **Status:** Proposed
+- **Status:** Proposed. The "nothing else leaves" part is superseded by [ADR 0010](0010-opt-in-contribution-of-rare-domains-and-sms-links.md) when the person opts in to contribution; block signals stay as described here.
 - **Date:** 2026-12-07
 
 ## Context

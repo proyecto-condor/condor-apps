@@ -8,8 +8,8 @@ Proyecto Cóndor ("un mundo sin fraude") blocks phishing sites and malware downl
 
 ## Non-negotiables
 
-1. **User browsing never leaves the device.** No history, URLs, DNS queries, IPs or device IDs are sent or logged. The only thing that leaves a client is `{ hash, hour }` for a domain that is already listed.
-2. **Invisible.** No new screen, setting, notification or permission without an issue that justifies it.
+1. **User browsing never leaves the device unless the person turns contribution on.** No history, URLs, DNS queries, IPs or device IDs are sent or logged. Without the opt-in, the only thing that leaves a client is `{ hash, hour }` for a domain that is already listed. With "Enviar sitios nuevos para revisión" on (off by default, revocable, off deletes the queue), only rare registrable domains and their hour leave: never full URLs, paths or queries, as defined in [ADR 0010](docs/adr/0010-opt-in-contribution-of-rare-domains-and-sms-links.md).
+2. **Invisible.** No new screen, setting, notification or permission without an issue or ADR that justifies it.
 3. **Scope: phishing and malware only.** Anything else needs an issue first.
 4. **A false positive is the worst bug.** Official brand domains are never blocked; appeals beat any other work.
 5. **Never leave the user without internet.** Any failure in a client degrades to "allow and log".
