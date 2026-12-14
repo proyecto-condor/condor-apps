@@ -1,6 +1,6 @@
 # 0004 · iOS after Android
 
-- **Status:** Proposed
+- **Status:** Superseded by [0008](0008-ios-first-android-paused.md) (order only; the mechanism is in [0009](0009-ios-local-dns-packet-tunnel.md))
 - **Date:** 2026-12-07
 
 ## Context

@@ -34,38 +34,54 @@
 
 ## Project status
 
-**As of 2026-12-13: Cóndor is in early development with no public release yet. In this repo the Rust core of the filter works and is tested; no Android or iOS app exists yet.**
+**As of 2026-12-13: Cóndor is in early development with no public release yet. In this repo the Rust core of the filter works and is tested, and the iOS app exists: built and tested in the iOS Simulator in mock mode, not yet run on an iPhone. Android is paused ([ADR 0008](docs/adr/0008-ios-first-android-paused.md)).**
 
-**Works today** (on `main`, CI green):
+**Works today** (on `main`):
 
-- [`condor-domain`](crates/condor-domain/): domain normalization, 8-byte SHA-256 hashes, `ThreatList` and `match_domain` (checks parent domains, never blocks official domains), `BlockSignal`. Requirements CO-1 to CO-3.
+- [`condor-domain`](crates/condor-domain/): domain normalization, 8-byte SHA-256 hashes, `ThreatList` and `match_domain` (checks parent domains, never blocks official domains), `BlockSignal`, `ListSnapshot`, `DailyBlocks`. Requirements CO-1 to CO-3.
 - [`condor-dns`](crates/condor-dns/): parses DNS queries and writes blocking answers, with tests on packets recorded from the Windows DNS client and c-ares and on mutated packets.
-- [`condor-engine`](crates/condor-engine/): `check_domain`, `record_block` and `flush_signals` with a bounded signal buffer. Requirement CO-5 (partly: no real sink yet) and the "allow" default of CO-6.
-- CI: [`rust.yml`](.github/workflows/rust.yml) (fmt, clippy `-D warnings`, test, cargo deny) and [`security.yml`](.github/workflows/security.yml) (gitleaks, weekly advisories).
-- 41 tests pass with `cargo test` (21 domain, 15 DNS, 5 engine).
+- [`condor-engine`](crates/condor-engine/): `check_domain`, `record_block`, `flush_signals` and `sync_list` (whole lists, no signature yet). CO-4 partly, CO-5 and CO-6.
+- [`condor-adapters`](crates/condor-adapters/): file list store (atomic write and rename), list source from a file shipped with the app, local signal sink (nothing leaves the device), system clock; each with a fake.
+- [`condor-ffi`](crates/condor-ffi/): UniFFI bridge (`CondorCore`: start, handle DNS packet, relay answer, sync, status, stop) and IP/UDP framing. Core memory: 11.5 MB peak with a 1,000,000-entry list (macOS, [measurement](crates/condor-ffi/README.md#memory)).
+- [`ios/`](ios/): SwiftUI app (one screen, one permission) and a `NEPacketTunnelProvider` extension that carries only DNS ([ADR 0009](docs/adr/0009-ios-local-dns-packet-tunnel.md)). `tools/build-ios-xcframework.sh` builds the core for iOS.
+- CI: [`rust.yml`](.github/workflows/rust.yml) (fmt, clippy `-D warnings`, test, cargo deny), [`ios.yml`](.github/workflows/ios.yml) (xcframework + simulator build) and [`security.yml`](.github/workflows/security.yml) (gitleaks, weekly advisories).
+- 93 Rust tests pass with `cargo test`, plus one iOS UI test in mock mode.
 
-**In progress** (open issues; none has code on `main` beyond what is listed above):
+**Verified in the iOS Simulator (mock mode)**: the app builds and runs; turning protection on starts the real Rust core in the app, which loads the shipped test list, answers four fake queries and reports 2 blocked today, list version 1 and today's sync date; light, dark and large Dynamic Type render. The generic iOS device build compiles (unsigned).
 
-- [#3](https://github.com/proyecto-condor/condor-apps/issues/3): `condor-engine` and `condor-adapters`. `sync_list`, the adapters and the signed fixtures are still missing. Open question: which exact bytes are signed and the byte order of the `u64` hash.
-- [#2](https://github.com/proyecto-condor/condor-apps/issues/2): workspace and `condor-domain`. `ListDelta::apply`, the workspace dependency test and the benchmark are the remaining items (a `match_domain` benchmark file exists; no result is published).
+**Not verified yet (needs a real iPhone and a team with the Network Extension capability)**: the VPN permission prompt, the packet tunnel itself, blocking in Safari and other apps, forwarding to `1.1.1.1`, the extension's memory and the added DNS latency ([#8](https://github.com/proyecto-condor/condor-apps/issues/8)).
 
-**Not started / next**:
+**In progress** (open issues):
 
-- [#5](https://github.com/proyecto-condor/condor-apps/issues/5): Android app (`VpnService`, `condor-ffi`, single screen, block page). `android/`, `ios/`, `crates/condor-ffi` and `crates/condor-adapters` hold only a README or an empty crate.
-- [#6](https://github.com/proyecto-condor/condor-apps/issues/6): end-to-end tests and a low-end device measurement (a measurement protocol is drafted in the issue; `tests/e2e` is empty).
+- [#3](https://github.com/proyecto-condor/condor-apps/issues/3): signed lists. The Ed25519 verifier, the HTTP list source and the signed fixtures wait for the decision on which bytes are signed and the byte order of the `u64` hash. Until then the app ships [`tests/fixtures/lists/test-list.txt`](tests/fixtures/lists/test-list.txt) (four reserved `*.test` domains): it blocks nothing real.
+- [#2](https://github.com/proyecto-condor/condor-apps/issues/2): workspace and `condor-domain`. `ListDelta::apply`, the workspace dependency test and the benchmark are the remaining items.
+- [#8](https://github.com/proyecto-condor/condor-apps/issues/8): iOS validation on a device.
+
+**Not started / paused**:
+
+- [#5](https://github.com/proyecto-condor/condor-apps/issues/5): Android app, paused ([ADR 0008](docs/adr/0008-ios-first-android-paused.md)). `android/` holds only READMEs.
+- [#6](https://github.com/proyecto-condor/condor-apps/issues/6): end-to-end tests and a low-end device measurement (`tests/e2e` is empty).
 - [#7](https://github.com/proyecto-condor/condor-apps/issues/7): closed beta plan.
-- [#8](https://github.com/proyecto-condor/condor-apps/issues/8): iOS blocking prototype and ADR.
 
-**Try it today**: there is no app to install. You can run the core's tests:
+**Try it today**: there is no app to install. You can run the core's tests, or the iOS app in the simulator in mock mode ([how](ios/README.md)):
 
 ```sh
 git clone https://github.com/proyecto-condor/condor-apps && cd condor-apps
 cargo test
+tools/build-ios-xcframework.sh && open ios/Condor.xcodeproj   # scheme "Condor (Mocks)"
 ```
+
+### Screenshots
+
+iOS Simulator, mock mode (`-CondorMocks YES`); blocking itself runs in the Network Extension and needs a real iPhone.
+
+| Off | On | Off, dark | On, dark |
+|---|---|---|---|
+| <img src=".github/assets/screenshots/ios-off.png" width="200" alt="Cóndor on iOS: protection off, one button to turn it on"> | <img src=".github/assets/screenshots/ios-on.png" width="200" alt="Cóndor on iOS: protection on, 2 sites blocked today, list version 1"> | <img src=".github/assets/screenshots/ios-off-dark.png" width="200" alt="Cóndor on iOS in dark mode: protection off"> | <img src=".github/assets/screenshots/ios-on-dark.png" width="200" alt="Cóndor on iOS in dark mode: protection on"> |
 
 | Repo | State as of 2026-12-13 (from its GitHub) |
 |---|---|
-| [`condor-apps`](https://github.com/proyecto-condor/condor-apps) | This repo: core crates `condor-domain`, `condor-dns`, `condor-engine` merged; no app, no release. |
+| [`condor-apps`](https://github.com/proyecto-condor/condor-apps) | This repo: Rust core and the iOS app (simulator-verified in mock mode, not yet on a device); Android paused; no release. |
 | [`condor-datos`](https://github.com/proyecto-condor/condor-datos) | Latest release [v0.2.0](https://github.com/proyecto-condor/condor-datos/releases/tag/v0.2.0): 368 phishing sites in Colombia and Ecuador. |
 | [`condor-backend`](https://github.com/proyecto-condor/condor-backend) | Merged: seeded brands, abuse report planning/sending, brand alert subscriptions. Open: ingestion, analysis, distribution (signed lists), open-data export, end-to-end tests. No release. |
 | [`condor-web`](https://github.com/proyecto-condor/condor-web) | Merged: search, site pages, report, companies, guides, downloads page, strict CSP. Open: 8 issues (deployment, e2e, content, accessibility). No release. |
@@ -194,7 +210,7 @@ Stages are project-wide. A checked box means the stage is done; none is yet. Pro
 - [ ] **Stage 0 · Foundations.** Technical spec, GitHub organization, repositories, rules and assigned issues. *Mostly in place: repos, rules, specs and issues exist.*
 - [ ] **Stage 1 · Ingestion.** Detect newly registered domains that impersonate brands and store them in a central repository. *Open: [condor-backend#6](https://github.com/proyecto-condor/condor-backend/issues/6).*
 - [ ] **Stage 2 · AI analyzer.** Visit each suspicious site and decide, with evidence, whether it is fraud or malware. *Open: [condor-backend#7](https://github.com/proyecto-condor/condor-backend/issues/7).*
-- [ ] **Stage 3 · Shield.** Apps for Android, iOS and desktop that block in the background, and a site to download them and check links. *Started: the core of this repo; the apps themselves are not.*
+- [ ] **Stage 3 · Shield.** Apps for Android, iOS and desktop that block in the background, and a site to download them and check links. *Started: the core of this repo and the iOS app (not yet validated on a device); Android and desktop are not.*
 - [ ] **Stage 4 · Reports.** Automatic reports to brands, providers and authorities, and a public subscription so any company receives its brand's alerts. *Started in [condor-backend](https://github.com/proyecto-condor/condor-backend/pulls?q=is%3Apr+is%3Amerged).*
 - [ ] **Stage 5 · Partners.** Companies, internet providers and institutions that integrate the open database.
 
