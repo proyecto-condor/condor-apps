@@ -114,7 +114,7 @@ else
   # Android 5 leaves the shade half open while animations are off.
   "$adb" shell input keyevent KEYCODE_HOME
   "$adb" shell settings put global animator_duration_scale 1
-  "$adb" shell service call statusbar 1 >/dev/null
+  "$adb" shell input swipe 200 1 200 1000 300
 fi
 check "notifies the block" shows "Sitio bloqueado"
 shot 3-notification
