@@ -165,8 +165,9 @@ class MainActivity : Activity() {
             contentDescription = getString(R.string.app_name)
             layoutParams = LinearLayout.LayoutParams(dp(112), dp(38))
         }
-        val gear = text("⚙", 20f).apply {
-            gravity = Gravity.CENTER
+        val gear = ImageView(this).apply {
+            setImageResource(R.drawable.ic_settings)
+            scaleType = ImageView.ScaleType.CENTER
             contentDescription = getString(R.string.settings_title)
             background = surface(22).apply { shape = GradientDrawable.OVAL }
             layoutParams = LinearLayout.LayoutParams(dp(44), dp(44))

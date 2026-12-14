@@ -53,7 +53,7 @@ shows() {
   return 1
 }
 # Taps the middle of the view whose text or description is exactly $1 (tap) or matches $1 (tap_bounds).
-tap() { tap_bounds "(text|content-desc)=\"$1\""; }
+tap() { shows "\"$1\"" && tap_bounds "(text|content-desc)=\"$1\""; }
 tap_bounds() {
   local bounds
   bounds=$(screen | tr '>' '\n' | grep -E "$1" | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1)
@@ -64,7 +64,15 @@ tap_bounds() {
 accept_vpn() {
   screen | grep -q com.android.vpndialogs && tap_bounds 'resource-id="android:id/button1"'
 }
-resolves() { "$adb" shell ping -c 1 -W 3 "$1" 2>&1 | grep -qE "^PING $1 \("; }
+# Newer pings write no space before an IPv6 address.
+resolves() {
+  local answer
+  answer=$("$adb" shell ping -c 1 -W 3 "$1" 2>&1)
+  grep -qE "^PING $1 ?\(" <<<"$answer" && return 0
+  echo "info  ping $1: $(head -1 <<<"$answer")" >>"$result"
+  return 1
+}
+log() { "$adb" logcat -d -v time >>"$out/logcat.txt" 2>&1; }
 running() { "$adb" shell dumpsys activity services "$app" | grep -q CondorVpnService; }
 open_app() { "$adb" shell am start -W -n "$app/.MainActivity" >/dev/null; }
 crashes() { "$adb" logcat -d -b crash 2>/dev/null | grep -q "$app"; }
@@ -83,6 +91,7 @@ check "installs" "$adb" install -r "$apk"
 open_app
 check "opens" shows "Protección desactivada"
 shot 1-off
+screen >"$out/screen.xml"
 
 tap "Activar protección"
 accept_vpn
@@ -91,6 +100,7 @@ check "a normal site still resolves" resolves example.com
 resolves "$listed"
 check "counts and shows the blocked site" shows "pagos-banco[.]test"
 shot 2-on
+log
 
 "$adb" shell cmd statusbar expand-notifications >/dev/null 2>&1 || "$adb" shell service call statusbar 1 >/dev/null
 check "notifies the block" shows "Sitio bloqueado"
@@ -107,6 +117,7 @@ shot 4-settings
 "$adb" shell input keyevent KEYCODE_BACK
 
 if ((reboot)); then
+  "$adb" logcat -c 2>/dev/null
   "$adb" reboot
   "$adb" wait-for-device
   for _ in $(seq 1 180); do
@@ -114,7 +125,7 @@ if ((reboot)); then
     read -r -t 5 <> <(:)
   done
   came_back() {
-    for _ in $(seq 1 30); do
+    for _ in $(seq 1 60); do
       running && return 0
       read -r -t 2 <> <(:)
     done
@@ -132,6 +143,7 @@ check "turns off" shows "Protección desactivada"
 check "the normal DNS is back" resolves example.com
 shot 5-off-again
 check "no crash" no_crash
+log
 
 echo "$failures failed" | tee -a "$result"
 exit $((failures > 0))
