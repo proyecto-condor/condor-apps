@@ -15,6 +15,28 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 
+# TLS on Android (rustls; see `condor-adapters`): permissive licenses, and the Mozilla root
+# certificates as data under CDLA-Permissive-2.0.
+[[licenses.exceptions]]
+crate = "ring"
+allow = ["ISC"]
+
+[[licenses.exceptions]]
+crate = "rustls-webpki"
+allow = ["ISC"]
+
+[[licenses.exceptions]]
+crate = "untrusted"
+allow = ["ISC"]
+
+[[licenses.exceptions]]
+crate = "subtle"
+allow = ["BSD-3-Clause"]
+
+[[licenses.exceptions]]
+crate = "webpki-roots"
+allow = ["CDLA-Permissive-2.0"]
+
 # UniFFI (the Swift/Kotlin bridge in `condor-ffi`) is MPL-2.0: file-level copyleft, compatible
 # with distributing condor under MIT as long as UniFFI's own files are not modified. Allowed
 # only for its crates, not globally.
