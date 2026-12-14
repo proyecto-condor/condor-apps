@@ -1,0 +1,36 @@
+name: ios
+
+on:
+  pull_request:
+    paths: ["ios/**", "crates/**", "tools/build-ios-xcframework.sh", "tests/fixtures/lists/**", "Cargo.*", ".github/workflows/ios.yml"]
+  push:
+    branches: [main]
+    paths: ["ios/**", "crates/**", "tools/build-ios-xcframework.sh", "tests/fixtures/lists/**", "Cargo.*", ".github/workflows/ios.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: xcframework · simulator build
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup target add aarch64-apple-ios aarch64-apple-ios-sim
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: tools/build-ios-xcframework.sh
+      # Unsigned: no team in the repo. The UI test runs locally (see ios/README.md); it is slow on shared runners.
+      - run: >
+          xcodebuild -project ios/Condor.xcodeproj -scheme Condor
+          -destination 'generic/platform=iOS Simulator'
+          CODE_SIGNING_ALLOWED=NO build
