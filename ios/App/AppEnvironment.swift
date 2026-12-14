@@ -13,11 +13,22 @@ enum AppEnvironment {
         #endif
     }()
 
+    /// The App Group's defaults, which the tunnel reads; in mock mode the app's own, under a
+    /// suite of their own so a test run never touches a real setting.
+    static let setting: ContributionSetting = {
+        #if DEBUG
+        if isMock, let defaults = UserDefaults(suiteName: "condor-mocks") {
+            return ContributionSetting(defaults: defaults)
+        }
+        #endif
+        return ContributionSetting.shared ?? ContributionSetting(defaults: .standard)
+    }()
+
     @MainActor
     static func protection() -> Protection {
         #if DEBUG
         if isMock {
-            return MockProtection()
+            return MockProtection(setting: setting)
         }
         #endif
         return TunnelProtection()

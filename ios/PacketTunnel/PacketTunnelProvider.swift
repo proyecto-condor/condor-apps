@@ -8,6 +8,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     private let log = Logger(subsystem: "org.proyectocondor.app.tunnel", category: "tunnel")
     private let upstream = UpstreamResolver()
     private var core: CondorCore?
+    private var syncTimer: DispatchSourceTimer?
+    /// Sync sends candidates over the network: never on the packet path.
+    private let syncQueue = DispatchQueue(label: "org.proyectocondor.app.tunnel.sync", qos: .utility)
+    /// How often the list is checked and waiting candidates sent while the tunnel runs.
+    private static let syncInterval: DispatchTimeInterval = .seconds(3_600)
 
     override func startTunnel(
         options: [String: NSObject]?,
@@ -22,7 +27,6 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             completionHandler(error)
             return
         }
-        sync(core)
         setTunnelNetworkSettings(TunnelSettings.make()) { [weak self] error in
             guard let self else { return }
             if let error {
@@ -32,6 +36,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             }
             self.core = core
             readPackets(core)
+            startSyncing(core)
             completionHandler(nil)
         }
     }
@@ -40,6 +45,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         with reason: NEProviderStopReason,
         completionHandler: @escaping () -> Void
     ) {
+        syncTimer?.cancel()
+        syncTimer = nil
         do {
             try core?.stop()
         } catch {
@@ -50,11 +57,19 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
     }
 
     override func handleAppMessage(_ messageData: Data, completionHandler: ((Data?) -> Void)?) {
-        guard messageData == StatusMessage.request, let status = core?.status() else {
+        switch ProviderMessage(messageData) {
+        case .status:
+            completionHandler?(core.flatMap { ProviderMessage.encode($0.status()) })
+        case .contribution(let on):
+            do {
+                try core?.setContribution(browsing: on)
+            } catch {
+                log.error("contribution: \(String(describing: error), privacy: .public)")
+            }
             completionHandler?(nil)
-            return
+        case nil:
+            completionHandler?(nil)
         }
-        completionHandler?(StatusMessage.encode(status))
     }
 
     private func readPackets(_ core: CondorCore) {
@@ -62,6 +77,9 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             guard let self, self.core === core else { return }
             for packet in packets {
                 handle(packet, with: core)
+            }
+            if let site = core.takeBlockNotice() {
+                BlockNotifier.post(site: site)
             }
             readPackets(core)
         }
@@ -86,25 +104,40 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         packetFlow.writePackets([packet], withProtocols: [NSNumber(value: family)])
     }
 
-    private func sync(_ core: CondorCore) {
-        do {
-            try core.syncNow()
-        } catch {
-            log.error("sync: \(String(describing: error), privacy: .public)")
+    /// Now and then every hour, off the packet path.
+    private func startSyncing(_ core: CondorCore) {
+        let timer = DispatchSource.makeTimerSource(queue: syncQueue)
+        timer.schedule(deadline: .now(), repeating: Self.syncInterval, leeway: .seconds(300))
+        timer.setEventHandler { [weak self, weak core] in
+            guard let core else { return }
+            do {
+                try core.syncNow()
+            } catch {
+                self?.log.error("sync: \(String(describing: error), privacy: .public)")
+            }
         }
+        timer.resume()
+        syncTimer = timer
     }
 
     private static func config() throws -> CoreConfig {
-        let group = Bundle.main.object(forInfoDictionaryKey: "CondorAppGroup") as? String
         guard
-            let group,
-            let folder = FileManager.default.containerURL(
-                forSecurityApplicationGroupIdentifier: group),
+            let folder = SharedFolder.url,
             let config = CoreConfig.make(
-                listURL: folder.appendingPathComponent("list"), resolver: .upstream)
+                folder: folder,
+                resolver: .upstream,
+                submission: submission(),
+                contributeBrowsing: ContributionSetting.shared?.browsing ?? false
+            )
         else {
             throw CoreError.InvalidConfig
         }
         return config
+    }
+
+    /// `CONDOR_API_BASE` of the build; empty until `condor-backend` is live.
+    private static func submission() -> Submission {
+        let base = Bundle.main.object(forInfoDictionaryKey: "CondorApiBase") as? String ?? ""
+        return base.isEmpty ? .off : .http(baseUrl: base)
     }
 }

@@ -20,6 +20,8 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>CondorAppGroup</key>
+	<string>$(APP_GROUP)</string>
 	<key>CondorTunnelBundleIdentifier</key>
 	<string>$(TUNNEL_BUNDLE_ID)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
@@ -35,5 +37,7 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
+	<key>UIUserInterfaceStyle</key>
+	<string>Dark</string>
 </dict>
 </plist>

@@ -2,16 +2,24 @@
 import Foundation
 
 /// What the system would write into the tunnel: IPv4/UDP queries for type A records.
-/// Only reserved names; two of them are on the shipped test list.
+/// Only reserved names: two are on the shipped test list, the `tienda-nueva.test` pair is one
+/// rare domain (sent once with contribution on), the rest are popular or local.
 enum FakeQueries {
-    static let names = ["pagos-banco.test", "example.com", "verifica-cuenta.test", "example.org"]
+    static let names = [
+        "pagos-banco.test", "example.com", "verifica-cuenta.test", "example.org",
+        "www.tienda-nueva.test", "cdn.tienda-nueva.test", "impresora.local",
+    ]
+
+    /// Blocked a few seconds after protection comes up, so the notification and the last-block
+    /// card can be seen.
+    static let lateBlock = "login.pagos-banco.test"
 
     static var packets: [Data] {
         names.enumerated().map { index, name in packet(asking: name, id: UInt16(index)) }
     }
 
     /// Checksums stay zero: the core reads packets the system has already checked.
-    private static func packet(asking name: String, id: UInt16) -> Data {
+    static func packet(asking name: String, id: UInt16) -> Data {
         var dns: [UInt8] = [UInt8(id >> 8), UInt8(id & 0xFF), 0x01, 0x00, 0, 1, 0, 0, 0, 0, 0, 0]
         for label in name.split(separator: ".") {
             dns.append(UInt8(label.utf8.count))
