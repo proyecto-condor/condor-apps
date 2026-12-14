@@ -8,6 +8,7 @@ publish.workspace = true
 
 [dependencies]
 condor-engine = { path = "../condor-engine" }
+ureq = { workspace = true }
 
 [dev-dependencies]
 condor-domain = { path = "../condor-domain" }

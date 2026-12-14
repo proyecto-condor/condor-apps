@@ -1,4 +1,4 @@
-use condor_engine::{SinkError, SourceError, StoreError, SyncError};
+use condor_engine::{ContributeError, QueueError, SinkError, SourceError, StoreError, SyncError};
 
 /// Every failure is "allow and log": the native layer logs the variant and keeps filtering.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error, uniffi::Error)]
@@ -15,6 +15,12 @@ pub enum CoreError {
     ListNotStored,
     #[error("the signals could not be delivered")]
     SignalsNotSent,
+    #[error("the popular-domains file cannot be read")]
+    PopularDomainsUnreadable,
+    #[error("the waiting candidates could not be read or stored")]
+    CandidatesNotStored,
+    #[error("the candidates could not be delivered")]
+    CandidatesNotSent,
 }
 
 impl From<SyncError> for CoreError {
@@ -39,5 +45,20 @@ impl From<StoreError> for CoreError {
 impl From<SinkError> for CoreError {
     fn from(SinkError::Unavailable: SinkError) -> Self {
         Self::SignalsNotSent
+    }
+}
+
+impl From<QueueError> for CoreError {
+    fn from(_: QueueError) -> Self {
+        Self::CandidatesNotStored
+    }
+}
+
+impl From<ContributeError> for CoreError {
+    fn from(error: ContributeError) -> Self {
+        match error {
+            ContributeError::Queue(_) => Self::CandidatesNotStored,
+            ContributeError::Submit(_) => Self::CandidatesNotSent,
+        }
     }
 }

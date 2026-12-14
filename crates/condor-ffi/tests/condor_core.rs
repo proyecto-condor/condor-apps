@@ -4,11 +4,18 @@
 
 use std::path::PathBuf;
 
-use condor_ffi::{CondorCore, CoreConfig, CoreError, DnsAction, Resolver};
+use condor_ffi::{
+    CondorCore, CoreConfig, CoreError, DnsAction, MessageVerdict, Resolver, Submission,
+    classify_message_text, forget_browsing_contribution,
+};
 
 const TEST_LIST: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../../tests/fixtures/lists/test-list.txt"
+);
+const POPULAR: &str = concat!(
+    env!("CARGO_MANIFEST_DIR"),
+    "/../../data/popular-domains.bin"
 );
 
 fn fresh_dir(name: &str) -> PathBuf {
@@ -24,6 +31,10 @@ fn config(dir: &std::path::Path, resolver: Resolver) -> CoreConfig {
         source_path: TEST_LIST.to_owned(),
         resolver,
         utc_offset_seconds: 0,
+        shared_folder: dir.to_string_lossy().into_owned(),
+        popular_path: POPULAR.to_owned(),
+        submission: Submission::Local,
+        contribute_browsing: false,
     }
 }
 
@@ -121,4 +132,85 @@ fn refuses_a_config_without_paths() {
         CondorCore::start(empty),
         Err(CoreError::InvalidConfig)
     ));
+}
+
+#[test]
+fn mock_mode_counts_rare_domains_it_would_send_and_sends_nothing() {
+    let dir = fresh_dir("contribute");
+    let mut mock = config(&dir, Resolver::Fake);
+    mock.contribute_browsing = true;
+    let core = CondorCore::start(mock).unwrap();
+    core.sync_now().unwrap();
+    for name in [
+        "www.tienda-nueva.test",
+        "cdn.tienda-nueva.test",
+        "www.google.com",
+        "router.local",
+    ] {
+        core.handle_dns_packet(query(name));
+    }
+    assert!(dir.join("candidates-browsing").exists());
+    core.sync_now().unwrap();
+    assert_eq!(core.status().candidates_sent, 1);
+    assert!(!dir.join("candidates-browsing").exists());
+}
+
+#[test]
+fn turning_contribution_off_deletes_the_queue_and_the_seen_record() {
+    let dir = fresh_dir("forget");
+    let mut on = config(&dir, Resolver::Fake);
+    on.contribute_browsing = true;
+    on.submission = Submission::Off;
+    let core = CondorCore::start(on).unwrap();
+    core.sync_now().unwrap();
+    core.handle_dns_packet(query("tienda-nueva.test"));
+    assert!(dir.join("candidates-browsing").exists());
+    assert!(dir.join("seen-domains").exists());
+
+    forget_browsing_contribution(dir.to_string_lossy().into_owned()).unwrap();
+    assert!(!dir.join("candidates-browsing").exists());
+    assert!(!dir.join("seen-domains").exists());
+}
+
+#[test]
+fn contribution_needs_the_popular_domains_file() {
+    let dir = fresh_dir("no-popular");
+    let mut on = config(&dir, Resolver::Fake);
+    on.contribute_browsing = true;
+    on.popular_path = dir.join("missing").to_string_lossy().into_owned();
+    assert!(matches!(
+        CondorCore::start(on),
+        Err(CoreError::PopularDomainsUnreadable)
+    ));
+}
+
+#[test]
+fn a_message_with_a_listed_link_is_junk_offline() {
+    let dir = fresh_dir("sms");
+    let list = dir.join("list").to_string_lossy().into_owned();
+    let text = |t: &str| t.to_owned();
+    assert_eq!(
+        classify_message_text(
+            list.clone(),
+            TEST_LIST.to_owned(),
+            text("Pague ya en hxxps://pagos-banco[.]test/x")
+        ),
+        MessageVerdict::Junk
+    );
+    assert_eq!(
+        classify_message_text(
+            list.clone(),
+            TEST_LIST.to_owned(),
+            text("Nos vemos en example.com")
+        ),
+        MessageVerdict::Allow
+    );
+    assert_eq!(
+        classify_message_text(
+            list,
+            "/nonexistent".to_owned(),
+            text("https://pagos-banco.test")
+        ),
+        MessageVerdict::Allow
+    );
 }

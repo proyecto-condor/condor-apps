@@ -2,10 +2,11 @@ use std::net::{IpAddr, Ipv4Addr};
 
 use condor_dns::Query;
 use condor_engine::{
-    Clock, DailyBlocks, ListSnapshot, ListSource, ListStore, SignalBuffer, SignalSink, Verdict,
-    check_domain, flush_signals, record_block, sync_list,
+    CandidateQueue, Clock, DailyBlocks, ListSnapshot, ListSource, ListStore, SeenStore,
+    SignalBuffer, SignalSink, Verdict, check_domain, flush_signals, record_block, sync_list,
 };
 
+use crate::contribution::Contribution;
 use crate::datagram::Datagram;
 use crate::{CoreError, Resolver};
 
@@ -35,14 +36,17 @@ pub struct Status {
     /// Unix seconds of the last time the list was checked successfully.
     pub last_sync_at: Option<u64>,
     pub blocked_today: u32,
+    /// Candidates the server accepted since this core started (ADR 0010).
+    pub candidates_sent: u32,
 }
 
 /// The filter with its ports. Generic so tests run it with the adapters' fakes.
-pub(crate) struct Filter<S, T, K, C> {
+pub(crate) struct Filter<S, T, K, C, Q, Z> {
     pub(crate) source: S,
     pub(crate) store: T,
     pub(crate) sink: K,
     pub(crate) clock: C,
+    pub(crate) contribution: Contribution<Q, Z>,
     resolver: Resolver,
     utc_offset_seconds: i64,
     list: Option<ListSnapshot>,
@@ -52,18 +56,21 @@ pub(crate) struct Filter<S, T, K, C> {
     stopped: bool,
 }
 
-impl<S, T, K, C> Filter<S, T, K, C>
+impl<S, T, K, C, Q, Z> Filter<S, T, K, C, Q, Z>
 where
     S: ListSource,
     T: ListStore,
     K: SignalSink,
     C: Clock,
+    Q: CandidateQueue,
+    Z: SeenStore,
 {
     pub(crate) fn new(
         source: S,
         store: T,
         sink: K,
         clock: C,
+        contribution: Contribution<Q, Z>,
         resolver: Resolver,
         utc_offset_seconds: i32,
     ) -> Self {
@@ -72,6 +79,7 @@ where
             store,
             sink,
             clock,
+            contribution,
             resolver,
             utc_offset_seconds: i64::from(utc_offset_seconds),
             list: None,
@@ -99,10 +107,11 @@ where
             }
         });
         let flushed = flush_signals(&mut self.signals, &mut self.sink);
+        let contributed = self.contribution.take_failure();
         loaded?;
         synced?;
         flushed?;
-        Ok(())
+        contributed
     }
 
     pub(crate) fn stop(&mut self) -> Result<(), CoreError> {
@@ -134,10 +143,15 @@ where
                 self.blocked.record(self.local_seconds());
                 query.write_nxdomain(&mut answer)
             }
-            Verdict::Allow => match self.resolver {
-                Resolver::Upstream => return forward(),
-                Resolver::Fake => query.write_address(FAKE_ADDRESS, FAKE_TTL_SECONDS, &mut answer),
-            },
+            Verdict::Allow => {
+                self.contribution.visit(query.name(), &self.clock);
+                match self.resolver {
+                    Resolver::Upstream => return forward(),
+                    Resolver::Fake => {
+                        query.write_address(FAKE_ADDRESS, FAKE_TTL_SECONDS, &mut answer)
+                    }
+                }
+            }
         };
         written
             .ok()
@@ -151,6 +165,7 @@ where
             list_version: self.list.as_ref().map(|snapshot| snapshot.version),
             last_sync_at: self.last_sync_at,
             blocked_today: self.blocked.today(self.local_seconds()),
+            candidates_sent: 0,
         }
     }
 
@@ -170,12 +185,17 @@ pub(crate) fn relay(query_packet: &[u8], answer: &[u8]) -> Option<Vec<u8>> {
 mod tests {
     #![allow(clippy::unwrap_used)]
 
+    use condor_adapters::file_candidate_queue::fake::BrokenCandidateQueue;
     use condor_adapters::file_list_source::fake::FixedListSource;
     use condor_adapters::file_list_store::fake::MemoryListStore;
+    use condor_adapters::file_seen_store::fake::MemorySeenStore;
     use condor_adapters::local_signal_sink::LocalSignalSink;
     use condor_adapters::local_signal_sink::fake::OfflineSignalSink;
     use condor_adapters::system_clock::fake::FixedClock;
-    use condor_engine::{DomainHash, SignalSink, SourceError, ThreatList};
+    use condor_engine::{
+        Candidate, CandidateSource, Domain, DomainHash, PopularDomains, QueueError, SignalSink,
+        SourceError, ThreatList,
+    };
 
     use super::*;
     use crate::datagram::tests::udp_v4;
@@ -214,7 +234,38 @@ mod tests {
         udp_v4(&dns_query(name, A))
     }
 
-    type TestFilter<K> = Filter<FixedListSource, MemoryListStore, K, FixedClock>;
+    /// Candidates in memory, for the filter's own tests.
+    #[derive(Default)]
+    struct Queue(Vec<Candidate>);
+
+    impl CandidateQueue for Queue {
+        fn push(&mut self, _: CandidateSource, candidate: &Candidate) -> Result<(), QueueError> {
+            self.0.push(candidate.clone());
+            Ok(())
+        }
+        fn pending(&self, _: CandidateSource, max: usize) -> Result<Vec<Candidate>, QueueError> {
+            Ok(self.0.iter().take(max).cloned().collect())
+        }
+        fn remove(&mut self, _: CandidateSource, sent: &[Candidate]) -> Result<(), QueueError> {
+            self.0.retain(|candidate| !sent.contains(candidate));
+            Ok(())
+        }
+        fn clear(&mut self, _: CandidateSource) -> Result<(), QueueError> {
+            self.0.clear();
+            Ok(())
+        }
+    }
+
+    fn off() -> Contribution<Queue, MemorySeenStore> {
+        Contribution::off(Queue::default(), MemorySeenStore::default())
+    }
+
+    fn popular() -> PopularDomains {
+        PopularDomains::new(&[Domain::parse("example.com").unwrap()])
+    }
+
+    type TestFilter<K, Q = Queue> =
+        Filter<FixedListSource, MemoryListStore, K, FixedClock, Q, MemorySeenStore>;
 
     fn filter_with<K: SignalSink>(sink: K, resolver: Resolver) -> TestFilter<K> {
         let mut filter = Filter::new(
@@ -222,6 +273,7 @@ mod tests {
             MemoryListStore::default(),
             sink,
             FixedClock(NOW),
+            off(),
             resolver,
             BOGOTA,
         );
@@ -291,6 +343,7 @@ mod tests {
             MemoryListStore::default(),
             LocalSignalSink::default(),
             FixedClock(NOW),
+            off(),
             Resolver::Upstream,
             0,
         );
@@ -339,6 +392,7 @@ mod tests {
             },
             LocalSignalSink::default(),
             FixedClock(NOW),
+            off(),
             Resolver::Upstream,
             0,
         );
@@ -357,6 +411,7 @@ mod tests {
             },
             LocalSignalSink::default(),
             FixedClock(NOW),
+            off(),
             Resolver::Upstream,
             0,
         );
@@ -399,6 +454,72 @@ mod tests {
         filter.handle(&packet("pagos-banco.test"));
         filter.clock = FixedClock(NOW);
         assert_eq!(filter.status().blocked_today, 0);
+    }
+
+    fn contributing() -> TestFilter<LocalSignalSink> {
+        let mut filter = filter();
+        filter.contribution.set(Some(popular())).unwrap();
+        filter
+    }
+
+    #[test]
+    fn queues_nothing_while_contribution_is_off() {
+        let mut filter = filter();
+        filter.handle(&packet("www.tienda-nueva.test"));
+        assert!(filter.contribution.queue.0.is_empty());
+    }
+
+    #[test]
+    fn queues_a_rare_allowed_domain_but_not_a_blocked_or_popular_one() {
+        let mut filter = contributing();
+        for name in [
+            "www.tienda-nueva.test",
+            "pagos-banco.test",
+            "www.example.com",
+            "router.local",
+        ] {
+            filter.handle(&packet(name));
+        }
+        let queued: Vec<_> = filter
+            .contribution
+            .queue
+            .0
+            .iter()
+            .map(|candidate| candidate.domain.as_str())
+            .collect();
+        assert_eq!(queued, ["tienda-nueva.test"]);
+    }
+
+    #[test]
+    fn turning_contribution_off_deletes_what_waits() {
+        let mut filter = contributing();
+        filter.handle(&packet("tienda-nueva.test"));
+        filter.contribution.set(None).unwrap();
+        assert!(filter.contribution.queue.0.is_empty());
+        assert_eq!(filter.contribution.seen_store.stored, None);
+        filter.handle(&packet("otra-tienda.test"));
+        assert!(filter.contribution.queue.0.is_empty());
+    }
+
+    #[test]
+    fn a_broken_queue_never_stops_filtering_and_is_reported_on_sync() {
+        let mut filter: TestFilter<LocalSignalSink, BrokenCandidateQueue> = Filter::new(
+            FixedListSource(Ok(list(1))),
+            MemoryListStore::default(),
+            LocalSignalSink::default(),
+            FixedClock(NOW),
+            Contribution::off(BrokenCandidateQueue, MemorySeenStore::default()),
+            Resolver::Upstream,
+            0,
+        );
+        filter.sync().unwrap();
+        filter.contribution.set(Some(popular())).unwrap();
+        assert!(matches!(
+            filter.handle(&packet("tienda-nueva.test")),
+            DnsAction::Forward { .. }
+        ));
+        assert_eq!(filter.sync(), Err(CoreError::CandidatesNotStored));
+        assert_eq!(filter.sync(), Ok(()));
     }
 
     #[test]

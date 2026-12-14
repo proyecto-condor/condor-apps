@@ -3,18 +3,22 @@
 //! ```sh
 //! cargo build --release -p condor-ffi --example list_memory
 //! /usr/bin/time -l target/release/examples/list_memory 1000000
+//! /usr/bin/time -l target/release/examples/list_memory 1000000 contribute
 //! ```
+//!
+//! With `contribute`, browsing contribution is on, so the popular-domains set is loaded too.
 
 use std::error::Error;
 use std::fs::File;
 use std::io::{BufWriter, Write};
 
-use condor_ffi::{CondorCore, CoreConfig, Resolver};
+use condor_ffi::{CondorCore, CoreConfig, Resolver, Submission};
 
 fn main() -> Result<(), Box<dyn Error>> {
     let entries: u64 = std::env::args()
         .nth(1)
         .map_or(Ok(1_000_000), |n| n.parse())?;
+    let contribute = std::env::args().nth(2).as_deref() == Some("contribute");
     let dir = std::env::temp_dir().join(format!("condor-list-memory-{}", std::process::id()));
     std::fs::create_dir_all(&dir)?;
 
@@ -33,6 +37,14 @@ fn main() -> Result<(), Box<dyn Error>> {
         source_path: source.to_string_lossy().into_owned(),
         resolver: Resolver::Upstream,
         utc_offset_seconds: 0,
+        shared_folder: dir.to_string_lossy().into_owned(),
+        popular_path: concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../data/popular-domains.bin"
+        )
+        .to_owned(),
+        submission: Submission::Off,
+        contribute_browsing: contribute,
     })?;
     core.sync_now()?;
     println!(
