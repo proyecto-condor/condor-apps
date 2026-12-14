@@ -17,6 +17,8 @@ Pure, deterministic rules with no IO. Tested with plain values.
 - `PopularDomains`: the bundled popular-domains set, as the first 4 bytes of each `DomainHash`, sorted.
 - `SeenDomains`: the bounded set of registrable domains already sent (oldest forgotten first).
 - `rare_domain`: the opt-in browsing rule of [ADR 0010](../../docs/adr/0010-opt-in-contribution-of-rare-domains-and-sms-links.md): the registrable domain of a visited name unless it is local (single label, IP literal, `.local`, `.lan`, `.home`, `.internal`, `.intranet`, `.corp`, `.private`, `.localhost`, `.localdomain`, `.arpa`), popular or already sent.
+- `RecentBlocks`: today's blocked names (at most 50), for the person's own screen; forgotten at local midnight. `defang`: `login[.]pagos-banco[.]test`.
+- `BlockNotices`: when a block becomes a notification: once per site per 10 minutes, at most one every 30 seconds (the latest of a burst wins).
 - `Candidate`, `CandidateSource`: what is sent for review (registrable domain, the link only for SMS, the hour). `is_stale`: older than the backend accepts (7 days, less an hour of margin).
 
 ## Planned

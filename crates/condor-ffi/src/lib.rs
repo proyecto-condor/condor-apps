@@ -16,7 +16,7 @@ mod uploader;
 pub use condor_core::{CondorCore, forget_browsing_contribution};
 pub use config::{CoreConfig, Resolver, Submission};
 pub use error::CoreError;
-pub use filter::{DnsAction, Status};
+pub use filter::{BlockedSite, DnsAction, Status};
 pub use message_filter::{MessageVerdict, classify_message_text};
 
 uniffi::setup_scaffolding!();

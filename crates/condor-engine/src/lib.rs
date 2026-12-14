@@ -14,8 +14,9 @@ pub use candidate_queue::{CandidateQueue, QueueError};
 pub use check_domain::check_domain;
 pub use classify_message::{MessageVerdict, classify_message};
 pub use condor_domain::{
-    BlockSignal, Candidate, CandidateSource, DailyBlocks, Domain, DomainHash, ListSnapshot,
-    POPULAR_HEADER, PopularDomains, SeenDomains, ThreatList, Verdict,
+    BlockNotices, BlockSignal, Candidate, CandidateSource, DailyBlocks, Domain, DomainHash,
+    ListSnapshot, POPULAR_HEADER, PopularDomains, RecentBlocks, SeenDomains, ThreatList, Verdict,
+    defang,
 };
 pub use contribute_visit::{SeenStore, contribute_visit, stop_contributing};
 pub use flush_signals::{SignalSink, SinkError, flush_signals};

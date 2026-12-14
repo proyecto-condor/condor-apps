@@ -14,13 +14,14 @@ One object, `CondorCore`, per process (the iOS tunnel's, or the app's own in moc
 | `sync_now()` | Loads the kept list if none is in use, fetches a newer one, delivers pending signals and, with browsing contribution on, sends the waiting candidates (outside the filter's lock, so DNS never waits for the network). An error is only for the log: filtering goes on with the best list available. |
 | `set_contribution(browsing)` | The person's opt-in ([ADR 0010](../../docs/adr/0010-opt-in-contribution-of-rare-domains-and-sms-links.md)). On loads the popular-domains file (fails without it: contribution never runs without the popular set). Off deletes the queue and the record of what was sent. |
 | `status() -> Status` | List version, last successful sync, sites blocked today (local day). |
+| `take_block_notice() -> String?` | The blocked site to notify the person about now, defanged (`login[.]pagos-banco[.]test`): once per site per 10 minutes, at most one every 30 seconds, the latest of a burst wins. The tunnel calls it after each batch of packets and posts a local notification. |
 | `stop()` | From then on every query is forwarded untouched. |
 | `forget_browsing_contribution(shared_folder)` | For the app when the tunnel is not running: deletes the browsing queue and the record of what was sent. |
 | `classify_message_text(list_path, source_path, text) -> MessageVerdict` | The SMS filter: `Junk` when a link in the text is on the list (the tunnel's kept list, or the shipped one). Offline; keeps nothing. |
 
 `CoreConfig` carries the list path (the App Group), the shipped list's path, the UTC offset, the `Resolver`: `Upstream` (the native layer forwards allowed queries) or `Fake` (mock mode: the core answers them itself with `192.0.2.1`, an RFC 5737 documentation address, so nothing touches the network), the shared folder where candidates wait, the popular-domains file, the opt-in, and the `Submission`: `Http { base_url }` (`condor-backend`), `Local` (mock mode: counted, never sent; the HTTP sink is not even built) or `Off` (no endpoint in the build: candidates wait in their bounded queue).
 
-`Status` adds `candidates_sent`: how many the server (or mock mode's local sink) accepted since the core started.
+`Status` adds `candidates_sent`: how many the server (or mock mode's local sink) accepted since the core started; and `recent_blocks`: today's blocked sites (at most 50, newest first), defanged, with their time. They are the names the phone asked for and that were on the list; they live in the core's memory only, are never written to disk or sent, and are forgotten at local midnight.
 
 If a new function isn't needed by the single-screen UI or the tunnel, it doesn't go in.
 

@@ -139,6 +139,12 @@ impl CondorCore {
         status
     }
 
+    /// The blocked site to notify the person about now, defanged: at most once per site every
+    /// ten minutes and one every thirty seconds (the latest wins). `None` most of the time.
+    pub fn take_block_notice(&self) -> Option<String> {
+        self.filter().take_block_notice()
+    }
+
     /// From now on every query is forwarded untouched; pending signals get a last try.
     pub fn stop(&self) -> Result<(), CoreError> {
         self.filter().stop()

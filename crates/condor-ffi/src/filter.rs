@@ -2,8 +2,9 @@ use std::net::{IpAddr, Ipv4Addr};
 
 use condor_dns::Query;
 use condor_engine::{
-    CandidateQueue, Clock, DailyBlocks, ListSnapshot, ListSource, ListStore, SeenStore,
-    SignalBuffer, SignalSink, Verdict, check_domain, flush_signals, record_block, sync_list,
+    BlockNotices, CandidateQueue, Clock, DailyBlocks, Domain, ListSnapshot, ListSource, ListStore,
+    RecentBlocks, SeenStore, SignalBuffer, SignalSink, Verdict, check_domain, defang,
+    flush_signals, record_block, sync_list,
 };
 
 use crate::contribution::Contribution;
@@ -38,6 +39,17 @@ pub struct Status {
     pub blocked_today: u32,
     /// Candidates the server accepted since this core started (ADR 0010).
     pub candidates_sent: u32,
+    /// Today's blocked sites, newest first. Kept in memory only, never sent.
+    pub recent_blocks: Vec<BlockedSite>,
+}
+
+/// A site blocked today, as the person sees it.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct BlockedSite {
+    /// The name that was asked for, defanged: `login[.]pagos-banco[.]test`.
+    pub site: String,
+    /// Unix seconds.
+    pub at: u64,
 }
 
 /// The filter with its ports. Generic so tests run it with the adapters' fakes.
@@ -53,6 +65,8 @@ pub(crate) struct Filter<S, T, K, C, Q, Z> {
     last_sync_at: Option<u64>,
     signals: SignalBuffer,
     blocked: DailyBlocks,
+    recent: RecentBlocks,
+    notices: BlockNotices,
     stopped: bool,
 }
 
@@ -86,6 +100,8 @@ where
             last_sync_at: None,
             signals: SignalBuffer::new(SIGNAL_CAPACITY),
             blocked: DailyBlocks::default(),
+            recent: RecentBlocks::default(),
+            notices: BlockNotices::default(),
             stopped: false,
         }
     }
@@ -141,6 +157,10 @@ where
             Verdict::Block { listed } => {
                 record_block(&mut self.signals, &self.clock, listed);
                 self.blocked.record(self.local_seconds());
+                if let Ok(site) = Domain::parse(query.name()) {
+                    self.notices.record(&site, self.clock.unix_seconds());
+                    self.recent.record(site, self.local_seconds());
+                }
                 query.write_nxdomain(&mut answer)
             }
             Verdict::Allow => {
@@ -166,7 +186,22 @@ where
             last_sync_at: self.last_sync_at,
             blocked_today: self.blocked.today(self.local_seconds()),
             candidates_sent: 0,
+            recent_blocks: self
+                .recent
+                .today(self.local_seconds())
+                .map(|(site, local)| BlockedSite {
+                    site: defang(site),
+                    at: u64::try_from(local.saturating_sub(self.utc_offset_seconds)).unwrap_or(0),
+                })
+                .collect(),
         }
+    }
+
+    /// The blocked site to tell the person about now, defanged, if any (throttled).
+    pub(crate) fn take_block_notice(&mut self) -> Option<String> {
+        self.notices
+            .take(self.clock.unix_seconds())
+            .map(|site| defang(&site))
     }
 
     fn local_seconds(&self) -> i64 {
@@ -299,6 +334,25 @@ mod tests {
         let action = filter.handle(&packet("login.pagos-banco.test"));
         assert_eq!(rcode(&action), 3);
         assert_eq!(filter.status().blocked_today, 1);
+    }
+
+    #[test]
+    fn lists_todays_blocks_defanged_and_announces_them_once() {
+        let mut filter = filter();
+        filter.handle(&packet("login.pagos-banco.test"));
+        filter.handle(&packet("example.com"));
+        assert_eq!(
+            filter.status().recent_blocks,
+            [BlockedSite {
+                site: String::from("login[.]pagos-banco[.]test"),
+                at: NOW
+            }]
+        );
+        assert_eq!(
+            filter.take_block_notice().as_deref(),
+            Some("login[.]pagos-banco[.]test")
+        );
+        assert_eq!(filter.take_block_notice(), None);
     }
 
     #[test]
