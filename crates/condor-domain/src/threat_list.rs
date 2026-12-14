@@ -27,6 +27,14 @@ impl ThreatList {
     pub fn blocked_count(&self) -> usize {
         self.blocked.len()
     }
+
+    pub fn blocked(&self) -> &[DomainHash] {
+        &self.blocked
+    }
+
+    pub fn exceptions(&self) -> &[DomainHash] {
+        &self.exceptions
+    }
 }
 
 fn sorted_unique(mut hashes: Vec<DomainHash>) -> Vec<DomainHash> {

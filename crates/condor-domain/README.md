@@ -10,10 +10,11 @@ Pure, deterministic rules with no IO. Tested with plain values.
 - `DomainError`: typed errors (`InvalidDomain`, `VersionMismatch`, `VersionNotNewer`).
 - `match_domain`: is this domain or one of its parents (`a.b.falso.com` → `falso.com`) listed? If any level is an official domain, it is allowed: an official domain is never blocked.
 - `BlockSignal`: the only thing reported on a block (hash and hour). No URL, no device ID.
+- `ListSnapshot`: a whole published list with its version and publication time; only a newer version replaces the one in use.
+- `DailyBlocks`: how many blocks happened during the current local day (the app's status line). It starts again at local midnight.
 
 ## Planned
 
-- List version in `ThreatList` (arrives with `ListDelta`).
 - `ListDelta::apply`: applies additions and removals; rejects a delta that does not start at the current version.
 - `DomainError`: `BadSignature` and the rest of the `ListDelta` errors.
 
