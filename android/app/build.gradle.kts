@@ -22,7 +22,7 @@ android {
         }
     }
 
-    // JNA uses java.util.function, which Android only has from 7.
+    // JNA uses Java APIs that Android only has from 7.
     compileOptions {
         isCoreLibraryDesugaringEnabled = true
     }
@@ -40,5 +40,5 @@ android {
 
 dependencies {
     implementation(project(":vpn"))
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_minimal:2.1.5")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 }

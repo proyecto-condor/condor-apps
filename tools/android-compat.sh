@@ -43,17 +43,23 @@ check() { # name, command...
   fi
 }
 shot() { "$adb" exec-out screencap -p >"$out/$1.png"; }
-screen() { "$adb" shell uiautomator dump /data/local/tmp/condor.xml >/dev/null 2>&1 && "$adb" shell cat /data/local/tmp/condor.xml; }
+# Android 5 dumps every non-ASCII letter as "?", so both sides are compared that way.
+plain() { LC_ALL=C sed 's/[^ -~\r\t]\{1,\}/?/g'; }
+screen() { "$adb" shell uiautomator dump /data/local/tmp/condor.xml >/dev/null 2>&1 && "$adb" shell cat /data/local/tmp/condor.xml | plain; }
 # Waits until the screen shows the text.
 shows() {
   for _ in $(seq 1 20); do
-    screen | grep -qF "$1" && return 0
+    screen | grep -qF "$(plain <<<"$1")" && return 0
     read -r -t 2 <> <(:)
   done
   return 1
 }
 # Taps the middle of the view whose text or description is exactly $1 (tap) or matches $1 (tap_bounds).
-tap() { shows "\"$1\"" && tap_bounds "(text|content-desc)=\"$1\""; }
+tap() {
+  local label
+  label=$(plain <<<"$1")
+  shows "\"$1\"" && tap_bounds "(text|content-desc)=\"${label//\?/.}\""
+}
 tap_bounds() {
   local bounds
   bounds=$(screen | tr '>' '\n' | grep -E "$1" | grep -oE 'bounds="\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]"' | head -1)
