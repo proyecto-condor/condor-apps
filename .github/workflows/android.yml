@@ -33,10 +33,19 @@ jobs:
       - run: ANDROID_NDK_HOME="$ANDROID_HOME/ndk/$NDK" tools/build-android-libs.sh
       - run: JAVA_HOME="$JAVA_HOME_17_X64" ./gradlew lintDebug assembleDebug assembleRelease --console=plain
         working-directory: android
+      # The checks run what people would install, the shrunk release, signed with a throwaway key.
+      - run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/test.jks" -storepass android -keypass android \
+            -alias test -keyalg RSA -validity 1 -dname CN=test
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | tail -1)/apksigner" sign --ks "$RUNNER_TEMP/test.jks" \
+            --ks-pass pass:android --out android/app/build/outputs/apk/app-x86_64-release-test.apk \
+            android/app/build/outputs/apk/release/app-x86_64-release-unsigned.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: apk
-          path: android/app/build/outputs/apk/debug/*.apk
+          path: |
+            android/app/build/outputs/apk/app-x86_64-release-test.apk
+            android/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
 
   # Each Android version on its own emulator: tools/android-compat.sh leaves a screenshot per step.
@@ -78,7 +87,7 @@ jobs:
           timeout 600 "$adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 5; done'
           "$adb" shell input keyevent KEYCODE_WAKEUP
           "$adb" shell wm dismiss-keyguard || true
-      - run: tools/android-compat.sh --reboot apk/app-x86_64-debug.apk compat
+      - run: tools/android-compat.sh --reboot apk/app-x86_64-release-test.apk compat
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

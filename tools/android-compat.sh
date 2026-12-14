@@ -121,7 +121,8 @@ shot 3-notification
 "$adb" shell input keyevent KEYCODE_BACK
 "$adb" shell settings put global animator_duration_scale 0
 
-memory=$("$adb" shell dumpsys meminfo "$app:condor_mobile" | grep -m1 -E "TOTAL" | awk '{for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+$/) { print $i; exit }}')
+"$adb" shell dumpsys meminfo "$app:condor_mobile" >"$out/meminfo.txt"
+memory=$(grep -m1 -E "TOTAL" "$out/meminfo.txt" | awk '{for (i = 1; i <= NF; i++) if ($i ~ /^[0-9]+$/) { print $i; exit }}')
 echo "info  VPN process memory (PSS): ${memory:-unknown} KB" | tee -a "$result"
 
 open_app
