@@ -17,6 +17,8 @@ settings:
     DEVELOPMENT_TEAM: ""
     CODE_SIGN_STYLE: Automatic
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+    # CondorCore.xcframework has no Intel simulator slice (tools/build-ios-xcframework.sh).
+    "EXCLUDED_ARCHS[sdk=iphonesimulator*]": x86_64
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
