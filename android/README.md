@@ -21,7 +21,7 @@ One APK per processor plus a universal one, in `app/build/outputs/apk/debug/`. `
 
 ## Checks on a device
 
-`tools/android-compat.sh <apk> <dir>` installs on the connected phone or emulator, turns protection on, blocks a listed test domain, and keeps a screenshot of each step. CI runs it on every version from Android 5 to 17 ([`android.yml`](../.github/workflows/android.yml)) and attaches the screenshots to the run.
+`tools/android-compat.sh <apk> <dir>` installs on the connected phone or emulator, turns protection on, blocks a listed test domain, and keeps a screenshot of each step. CI runs it on the oldest and the newest version, Android 5 and 17 ([`android.yml`](../.github/workflows/android.yml)) and attaches the screenshots to the run.
 
 ## Not covered yet
 
