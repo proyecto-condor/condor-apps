@@ -1,2 +1,7 @@
 /target
 .DS_Store
+/ios/CondorCore.xcframework
+/ios/Generated
+/ios/build
+xcuserdata/
+*.xcuserstate

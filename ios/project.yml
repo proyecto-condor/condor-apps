@@ -1,0 +1,133 @@
+# XcodeGen spec. After editing: `cd ios && xcodegen`, and commit the regenerated project.
+name: Condor
+options:
+  bundleIdPrefix: org.proyectocondor
+  deploymentTarget:
+    iOS: "17.0"
+  developmentLanguage: es
+  createIntermediateGroups: true
+  generateEmptyDirectories: true
+
+settings:
+  base:
+    # Placeholders until the project has its Apple Developer account (see ios/README.md).
+    APP_BUNDLE_ID: org.proyectocondor.app
+    TUNNEL_BUNDLE_ID: org.proyectocondor.app.tunnel
+    APP_GROUP: group.org.proyectocondor.app
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+
+targets:
+  Condor:
+    type: application
+    platform: iOS
+    sources:
+      - App
+      - Shared
+      - path: Generated
+        optional: true
+      - path: ../tests/fixtures/lists/test-list.txt
+        buildPhase: resources
+    dependencies:
+      - target: PacketTunnel
+      - framework: CondorCore.xcframework
+        embed: false
+      - sdk: NetworkExtension.framework
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Cóndor
+        CFBundleDevelopmentRegion: es
+        CondorTunnelBundleIdentifier: $(TUNNEL_BUNDLE_ID)
+        ITSAppUsesNonExemptEncryption: false
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    entitlements:
+      path: App/Condor.entitlements
+      properties:
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+        com.apple.security.application-groups: [$(APP_GROUP)]
+    settings:
+      base:
+        PRODUCT_NAME: Condor
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS: NO
+
+  PacketTunnel:
+    type: app-extension
+    platform: iOS
+    sources:
+      - PacketTunnel
+      - Shared
+      - path: Generated
+        optional: true
+      - path: ../tests/fixtures/lists/test-list.txt
+        buildPhase: resources
+    dependencies:
+      - framework: CondorCore.xcframework
+        embed: false
+      - sdk: NetworkExtension.framework
+    info:
+      path: PacketTunnel/Info.plist
+      properties:
+        CFBundleDisplayName: Cóndor
+        CondorAppGroup: $(APP_GROUP)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).PacketTunnelProvider
+    entitlements:
+      path: PacketTunnel/PacketTunnel.entitlements
+      properties:
+        com.apple.developer.networking.networkextension: [packet-tunnel-provider]
+        com.apple.security.application-groups: [$(APP_GROUP)]
+    settings:
+      base:
+        PRODUCT_NAME: PacketTunnel
+        PRODUCT_BUNDLE_IDENTIFIER: $(TUNNEL_BUNDLE_ID)
+
+  CondorUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [UITests]
+    dependencies:
+      - target: Condor
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID).uitests
+        TEST_TARGET_NAME: Condor
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Condor:
+    build:
+      targets:
+        Condor: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets: [CondorUITests]
+    archive:
+      config: Release
+  Condor (Mocks):
+    build:
+      targets:
+        Condor: all
+    run:
+      config: Debug
+      commandLineArguments:
+        "-CondorMocks YES": true
+    test:
+      config: Debug
+      targets: [CondorUITests]
