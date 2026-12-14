@@ -108,7 +108,9 @@ check "counts and shows the blocked site" shows "pagos-banco[.]test"
 shot 2-on
 log
 
-"$adb" shell cmd statusbar expand-notifications >/dev/null 2>&1 || "$adb" shell service call statusbar 1 >/dev/null
+# Before Android 7 there is no `cmd statusbar`, and adb does not report that it failed.
+if ((api >= 24)); then "$adb" shell cmd statusbar expand-notifications >/dev/null 2>&1
+else "$adb" shell service call statusbar 1 >/dev/null; fi
 check "notifies the block" shows "Sitio bloqueado"
 shot 3-notification
 "$adb" shell input keyevent KEYCODE_BACK
