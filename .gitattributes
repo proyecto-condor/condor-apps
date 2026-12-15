@@ -1,0 +1,2 @@
+# Signed byte for byte.
+tests/fixtures/signed-list/list.* -text
