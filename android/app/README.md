@@ -73,3 +73,6 @@ absent. Transport tests verify cancellation of a pending UDP receive and fallbac
 next original resolver when the first times out, within a shared two-second
 receive budget. Invalid responses and socket preparation failures do not trigger
 fallback. No public resolver is substituted.
+
+Project priority remains iOS first (ADR 0008). This branch preserves the existing
+Android prototype; it does not change that release decision.

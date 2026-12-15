@@ -22,11 +22,11 @@ def run(*args, env=None):
 
 
 def bindings():
-    run('cargo', 'build', '--locked', '-p', 'condor-ffi', '--lib')
+    run('cargo', 'build', '--locked', '--no-default-features', '-p', 'condor-ffi', '--lib')
     extension = 'dylib' if sys.platform == 'darwin' else 'so'
     library = TARGET / 'debug' / f'libcondor_ffi.{extension}'
-    run('cargo', 'run', '--locked', '-p', 'condor-ffi', '--features', 'bindgen',
-        '--bin', 'condor-bindgen', '--', 'generate', '--library', str(library),
+    run('cargo', 'run', '--locked', '--no-default-features', '-p', 'condor-ffi', '--features', 'bindgen',
+        '--bin', 'uniffi-bindgen', '--', 'generate', '--library', str(library),
         '--language', 'kotlin', '--no-format',
         '--out-dir', str(GENERATED / 'kotlin'))
 
@@ -44,7 +44,7 @@ def android(ndk):
         key = target.upper().replace('-', '_')
         env[f'CARGO_TARGET_{key}_LINKER'] = str(linker)
         env[f'CARGO_TARGET_{key}_RUSTFLAGS'] = '-C link-arg=-Wl,-z,max-page-size=16384'
-        run('cargo', 'build', '--locked', '--release', '-p', 'condor-ffi', '--lib',
+        run('cargo', 'build', '--locked', '--no-default-features', '--release', '-p', 'condor-ffi', '--lib',
             '--target', target, env=env)
         destination = GENERATED / 'jniLibs' / abi
         destination.mkdir(parents=True, exist_ok=True)

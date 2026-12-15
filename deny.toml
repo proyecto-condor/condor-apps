@@ -1,66 +1,14 @@
 [graph]
-# Audit the optional binding generator as well as the runtime.
+# Include the `bindgen` feature so the tool that generates the Swift bindings is checked too.
 all-features = true
 
 [licenses]
 # Permissive licenses compatible with distributing condor under MIT.
 allow = ["MIT", "Apache-2.0", "Unicode-3.0"]
 
-
-# UniFFI is required by the mobile architecture; keep its file-level MPL notices.
-[[licenses.exceptions]]
-name = "uniffi"
-version = "=0.33.0"
-allow = ["MPL-2.0"]
-
-[[licenses.exceptions]]
-name = "uniffi_bindgen"
-version = "=0.33.0"
-allow = ["MPL-2.0"]
-
-[[licenses.exceptions]]
-name = "uniffi_core"
-version = "=0.33.0"
-allow = ["MPL-2.0"]
-
-[[licenses.exceptions]]
-name = "uniffi_internal_macros"
-version = "=0.33.0"
-allow = ["MPL-2.0"]
-
-[[licenses.exceptions]]
-name = "uniffi_macros"
-version = "=0.33.0"
-allow = ["MPL-2.0"]
-
-[[licenses.exceptions]]
-name = "uniffi_meta"
-version = "=0.33.0"
-allow = ["MPL-2.0"]
-
-[[licenses.exceptions]]
-name = "uniffi_parse_rs"
-version = "=0.33.0"
-allow = ["MPL-2.0"]
-
-[[licenses.exceptions]]
-name = "uniffi_pipeline"
-version = "=0.33.0"
-allow = ["MPL-2.0"]
-
-[[licenses.exceptions]]
-name = "uniffi_udl"
-version = "=0.33.0"
-allow = ["MPL-2.0"]
-
-[[licenses.exceptions]]
-name = "target-lexicon"
-version = "=0.13.6"
-allow = ["Apache-2.0 WITH LLVM-exception"]
-
 [bans]
 multiple-versions = "warn"
-# UniFFI uses syn 3, while its scroll/derive dependencies still require syn 2.
+# UniFFI and its binding generator currently require both syn major versions.
 skip = [{ name = "syn", version = "=2.0.119" }]
 wildcards = "deny"
 allow-wildcard-paths = true
@@ -68,3 +16,47 @@ allow-wildcard-paths = true
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+
+# UniFFI (the Swift/Kotlin bridge in `condor-ffi`) is MPL-2.0: file-level copyleft, compatible
+# with distributing condor under MIT as long as UniFFI's own files are not modified. Allowed
+# only for its crates, not globally.
+[[licenses.exceptions]]
+crate = "uniffi"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "uniffi_core"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "uniffi_internal_macros"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "uniffi_macros"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "uniffi_meta"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "uniffi_pipeline"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "uniffi_bindgen"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "uniffi_udl"
+allow = ["MPL-2.0"]
+
+[[licenses.exceptions]]
+crate = "uniffi_parse_rs"
+allow = ["MPL-2.0"]
+
+# Used only by `uniffi-bindgen` at build time; Apache-2.0 with the LLVM exception is permissive.
+[[licenses.exceptions]]
+crate = "target-lexicon"
+allow = ["Apache-2.0 WITH LLVM-exception"]

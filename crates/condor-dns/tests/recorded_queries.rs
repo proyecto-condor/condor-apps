@@ -196,6 +196,21 @@ fn accepts_the_longest_name_and_no_longer() {
 }
 
 #[test]
+fn the_longest_answer_takes_299_bytes() {
+    let label = [b'a'; 63];
+    let mut packet = query_for(&[&label, &label, &label, &label[..61]]);
+    let qtype = packet.len() - 3;
+    packet[qtype] = AAAA as u8;
+
+    let mut out = [0; 512];
+    let query = Query::parse(&packet).unwrap();
+    let len = query
+        .write_address(IpAddr::V6(BLOCK_V6), 60, &mut out)
+        .unwrap();
+    assert_eq!(len, 299);
+}
+
+#[test]
 fn reads_the_root() {
     assert_eq!(Query::parse(&query_for(&[])).unwrap().name(), "");
 }
@@ -215,6 +230,13 @@ fn reports_a_buffer_that_is_too_small() {
 
 #[test]
 fn debug_output_hides_the_queried_name() {
-    let query = Query::parse(fixture!("c-ares-a")).unwrap();
-    assert!(!format!("{query:?}").contains("acueducto"));
+    let mut packet = fixture!("c-ares-a").to_vec();
+    let debug_of = |packet: &[u8]| format!("{:?}", Query::parse(packet).unwrap());
+    let original = debug_of(&packet);
+    assert!(!original.contains("acueducto"));
+
+    // Same query for another name of the same length: nothing in the output may differ,
+    // neither as text nor as raw bytes.
+    packet[13..28].copy_from_slice(b"otro-dominio-xx");
+    assert_eq!(debug_of(&packet), original);
 }

@@ -1,8 +1,8 @@
 # `tests`
 
-Las pruebas unitarias viven en cada crate (`#[cfg(test)]` o `tests/` del crate). Aquí va lo que cruza crates:
+Unit tests live in each crate (`#[cfg(test)]` or the crate's `tests/`). Cross-crate tests go here:
 
-| Carpeta | Qué va |
+| Folder | What it holds |
 |---|---|
-| [`fixtures/`](fixtures/) | Listas firmadas con una llave de prueba, deltas válidos e inválidos, paquetes DNS grabados. |
-| [`e2e/`](e2e/) | Flujo completo contra un servidor falso: sincronizar → bloquear → reportar señal. |
+| [`fixtures/`](fixtures/) | Today: recorded DNS packets. Planned: lists signed with a test key, valid and invalid deltas. |
+| [`e2e/`](e2e/) | Planned, empty today: full flow against a fake server (sync, block, report signal). |

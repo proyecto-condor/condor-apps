@@ -6,7 +6,16 @@ license.workspace = true
 repository.workspace = true
 publish.workspace = true
 
+[features]
+default = ["http"]
+http = ["dep:ureq"]
+
 [dependencies]
+condor-engine = { path = "../condor-engine" }
+ureq = { workspace = true, optional = true }
+
+[dev-dependencies]
+condor-domain = { path = "../condor-domain" }
 
 [lints]
 workspace = true

@@ -1,6 +1,6 @@
 //! Basic fuzzing, deterministic so a failure reproduces: no input may panic the parser.
 
-use std::net::{IpAddr, Ipv4Addr};
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 
 use condor_dns::Query;
 
@@ -15,6 +15,15 @@ fn exercise(packet: &[u8]) {
     let mut out = [0; 64];
     let _ = query.write_nxdomain(&mut out);
     let _ = query.write_address(IpAddr::V4(Ipv4Addr::LOCALHOST), 60, &mut out);
+
+    // The README promises that any answer fits in 299 bytes.
+    let mut out = [0; 299];
+    assert!(query.write_nxdomain(&mut out).is_ok());
+    assert!(
+        query
+            .write_address(IpAddr::V6(Ipv6Addr::LOCALHOST), 60, &mut out)
+            .is_ok()
+    );
 }
 
 /// xorshift64

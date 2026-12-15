@@ -1,0 +1,11 @@
+condor-list 1
+version 1
+published 1797120000
+# pagos-banco.test
+block 9794031845134fdb
+# verifica-cuenta.test
+block 852d5d97827ae954
+# banco-falso.test
+block a3327d6acabc17a8
+# pagos-acueducto.test
+block 829fbd1ca5dcc04d

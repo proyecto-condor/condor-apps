@@ -54,3 +54,6 @@ cancellation and refusal, never a real DNS service.
 
 This transport is not a complete VPN acceptance implementation. See `app/README.md`
 for the signed-list activation gate and the remaining TCP/recovery/device tests.
+
+Project priority remains iOS first (ADR 0008). This branch preserves the existing
+Android prototype; it does not change that release decision.

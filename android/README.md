@@ -88,3 +88,6 @@ Tooling note: with Gradle's `--warning-mode all`, AGP 8.11.1 emits a
 `null-attribute-lookup` deprecation while generating its lint model. Lint itself,
 unit tests and the AAR build pass. This is a build-plugin compatibility warning
 for a future Gradle 10 upgrade; no warning suppression or lint baseline is used.
+
+Project priority remains iOS first (ADR 0008). This branch preserves the existing
+Android prototype; it does not change that release decision.

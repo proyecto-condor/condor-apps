@@ -1,4 +1,25 @@
-//! Mobile composition boundary. No unverified list can be supplied over FFI.
+//! The mobile composition root and the API Kotlin and Swift call through UniFFI.
+//! It is the only crate that names concrete adapters.
+
+// UniFFI's generated scaffolding is `unsafe extern "C"`; this crate writes no unsafe of its own.
+#![allow(unsafe_code)]
+
+mod condor_core;
+mod config;
+mod contribution;
+mod datagram;
+mod error;
+mod filter;
+mod message_filter;
+mod uploader;
+
+pub use condor_core::{CondorCore, forget_browsing_contribution};
+pub use config::{CoreConfig, Resolver, Submission};
+pub use error::CoreError;
+pub use filter::{BlockedSite, DnsAction, Status};
+pub use message_filter::{MessageVerdict, classify_message_text};
+
+uniffi::setup_scaffolding!();
 
 mod packet;
 
@@ -7,21 +28,11 @@ use std::sync::{Arc, Mutex};
 use condor_engine::ThreatList;
 pub use packet::{ForwardReason, PacketAction};
 
-uniffi::setup_scaffolding!();
-
 #[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
 pub enum CoreStatus {
     NoVerifiedList,
     Stopped,
     Active,
-    Unavailable,
-}
-
-#[derive(Debug, thiserror::Error, uniffi::Error, PartialEq, Eq)]
-pub enum CoreError {
-    #[error("No verified threat list is available")]
-    NoVerifiedList,
-    #[error("The core is unavailable")]
     Unavailable,
 }
 

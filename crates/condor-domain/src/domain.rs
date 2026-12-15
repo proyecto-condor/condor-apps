@@ -36,6 +36,30 @@ impl Domain {
             .filter(|parent| parent.contains('.'));
         std::iter::once(name).chain(parents)
     }
+
+    /// The registrable domain (eTLD+1) by the whole Public Suffix List, private section
+    /// included: `login.banco.com.co` → `banco.com.co`, and on a shared platform the
+    /// subdomain, `estafa.vercel.app` → `estafa.vercel.app`. `None` for a bare suffix.
+    pub fn registrable(&self) -> Option<Self> {
+        psl::domain_str(&self.0).map(|registrable| Self(registrable.to_owned()))
+    }
+
+    /// Whether the last label is a suffix the Public Suffix List knows (`com`, `co`, `app`),
+    /// not one it only assumes (`test`, a typo).
+    pub fn has_known_suffix(&self) -> bool {
+        psl::suffix(self.0.as_bytes()).is_some_and(|suffix| suffix.is_known())
+    }
+
+    /// Every label is a number: an IPv4 address written as a name.
+    pub fn is_ip_literal(&self) -> bool {
+        self.0
+            .split('.')
+            .all(|label| label.bytes().all(|b| b.is_ascii_digit()))
+    }
+
+    pub fn labels(&self) -> usize {
+        self.0.split('.').count()
+    }
 }
 
 fn is_valid_ascii_domain(name: &str) -> bool {
@@ -125,6 +149,38 @@ mod tests {
         let domain = Domain(String::from("a.b.falso.com"));
         let chain: Vec<&str> = domain.self_and_parents().collect();
         assert_eq!(chain, ["a.b.falso.com", "b.falso.com", "falso.com"]);
+    }
+
+    #[test]
+    fn finds_the_registrable_domain() {
+        for (name, registrable) in [
+            ("login.pagos.banco.com.co", Some("banco.com.co")),
+            ("banco.com", Some("banco.com")),
+            ("estafa.vercel.app", Some("estafa.vercel.app")),
+            ("a.estafa.vercel.app", Some("estafa.vercel.app")),
+            ("cdn.tienda-nueva.test", Some("tienda-nueva.test")),
+            ("com.co", None),
+            ("vercel.app", None),
+        ] {
+            let domain = Domain::parse(name).unwrap_or_else(|_| unreachable!("{name}"));
+            assert_eq!(
+                domain.registrable().as_ref().map(Domain::as_str),
+                registrable,
+                "{name}"
+            );
+        }
+    }
+
+    #[test]
+    fn knows_real_suffixes_only() {
+        assert!(Domain(String::from("banco.com.co")).has_known_suffix());
+        assert!(!Domain(String::from("banco.test")).has_known_suffix());
+    }
+
+    #[test]
+    fn spots_ip_literals() {
+        assert!(Domain(String::from("192.168.1.10")).is_ip_literal());
+        assert!(!Domain(String::from("1.example.com")).is_ip_literal());
     }
 
     #[test]

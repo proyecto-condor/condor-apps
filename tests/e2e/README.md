@@ -1,3 +1,5 @@
 # `tests/e2e`
 
-Levanta un `condor-backend` falso, sincroniza una lista y verifica que un dominio de prueba se bloquea y que la señal enviada no lleva más datos de los permitidos.
+Status: empty; tracked in [#6](https://github.com/proyecto-condor/condor-apps/issues/6).
+
+Will start a fake `condor-backend`, sync a list and check that a test domain is blocked and that the signal sent carries no more data than allowed.

@@ -1,3 +1,8 @@
+[bindings.swift]
+module_name = "CondorCore"
+ffi_module_name = "CondorCoreFFI"
+ffi_module_filename = "CondorCoreFFI"
+
 [bindings.kotlin]
 package_name = "org.proyectocondor.core"
 android = true

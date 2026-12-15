@@ -1,9 +1,9 @@
-# Documentación de `condor-apps`
+# `condor-apps` documentation
 
-| Documento | Para qué |
+| Document | Purpose |
 |---|---|
-| [`architecture.md`](architecture.md) | Cómo están organizadas las apps y el núcleo Rust, y por qué. Empieza aquí. |
-| [`specs/`](specs/) | Qué construimos: la especificación del primer alcance. |
-| [`adr/`](adr/) | Decisiones de arquitectura. |
+| [`architecture.md`](architecture.md) | How the apps and the Rust core are organized, and why. Start here. |
+| [`specs/`](specs/) | What we build: the first-scope specification. |
+| [`adr/`](adr/) | Architecture decisions. |
 
-Regla: un cambio que modifica un concepto actualiza su documento **en el mismo PR**.
+Rule: a change that modifies a concept updates its document **in the same PR**.
