@@ -1,0 +1,9 @@
+<resources>
+    <style name="Theme.Condor.Base" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowBackground">@color/paper</item>
+        <item name="android:colorAccent">@color/ink</item>
+    </style>
+    <style name="Theme.Condor" parent="Theme.Condor.Base" />
+</resources>

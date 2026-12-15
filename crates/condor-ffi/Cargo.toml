@@ -7,18 +7,20 @@ repository.workspace = true
 publish.workspace = true
 
 [lib]
-crate-type = ["lib", "staticlib"]
+crate-type = ["lib", "staticlib", "cdylib"]
 
 [[bin]]
 name = "uniffi-bindgen"
 required-features = ["bindgen"]
 
 [features]
-# Only `tools/build-ios-xcframework.sh` turns this on, to generate the Swift bindings.
+default = ["http"]
+http = ["condor-adapters/http"]
+# Build tools enable binding generation for Swift and Kotlin.
 bindgen = ["uniffi/cli", "uniffi/cargo-metadata"]
 
 [dependencies]
-condor-adapters = { path = "../condor-adapters" }
+condor-adapters = { path = "../condor-adapters", default-features = false }
 condor-dns = { path = "../condor-dns" }
 condor-engine = { path = "../condor-engine" }
 thiserror = { workspace = true }

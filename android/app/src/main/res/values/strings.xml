@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">Cóndor</string>
+    <string name="status_inactive">Sin protección</string>
+    <string name="protection_pending">La protección todavía no está disponible.</string>
+    <string name="core_unavailable">Cóndor no pudo iniciarse. Cierra la app y vuelve a abrirla.</string>
+    <string name="privacy">Tu navegación es privada.</string>
+    <string name="status_active">Protección activa</string>
+    <string name="status_starting">Activando protección</string>
+    <string name="protection_active">Cóndor revisa las conexiones sin guardar tu navegación.</string>
+    <string name="protection_starting">Preparando la conexión.</string>
+    <string name="protection_inactive">Activa Cóndor para revisar las conexiones.</string>
+    <string name="activate_protection">Activar protección</string>
+    <string name="stop_protection">Desactivar</string>
+    <string name="check_again">Revisar de nuevo</string>
+    <string name="no_network">Conéctate a internet para continuar.</string>
+    <string name="other_vpn">Hay otra VPN activa. Cóndor no la reemplazará.</string>
+    <string name="private_dns">Tu conexión usa DNS privado. Cóndor todavía no puede protegerla.</string>
+    <string name="no_resolver">No se pudo preparar esta conexión. Prueba con otra red.</string>
+    <string name="connection_lost">La protección se detuvo. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="consent_denied">La protección no se activó porque falta el permiso de VPN.</string>
+</resources>

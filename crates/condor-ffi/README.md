@@ -63,3 +63,20 @@ With browsing contribution on, the popular-domains set adds 4.0 MB (`list_memory
 | 1,000,000 | 12.0 MB | 16.0 MB |
 
 The iOS packet tunnel limit is about 50 MB. This measures the core alone, not the Swift extension around it; the extension on a real iPhone is not measured yet ([#8](https://github.com/proyecto-condor/condor-apps/issues/8)).
+
+## Android prototype boundary
+
+The existing Android `MobileCore` API consumes DNS payloads and keeps activation
+blocked until a verified-list adapter is integrated. Its `PacketAction` and
+`CoreStatus` types remain distinct from the iOS `CondorCore` datagram API.
+The Android boundary does not load the iOS development list or enable
+contributions. Tests keep its no-verified-list gate enforced. Both APIs are
+exported by the same library; packaging supports static iOS and shared Android
+libraries and both Swift and Kotlin bindings. Consolidating the Android caller
+onto `CondorCore` requires verified-list integration, outside this conflict fix.
+
+HTTP candidate submission is a default `http` feature, enabled for iOS. The
+Android prototype builds with `--no-default-features`: it does not submit
+candidates and cannot cross-link the desktop OpenSSL dependency of native TLS.
+A build without HTTP rejects `Submission::Http` configuration explicitly; it
+never downgrades transport or silently queues an enabled HTTP submission.

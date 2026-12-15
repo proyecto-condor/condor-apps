@@ -3,6 +3,10 @@ use condor_engine::{ContributeError, QueueError, SinkError, SourceError, StoreEr
 /// Every failure is "allow and log": the native layer logs the variant and keeps filtering.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error, uniffi::Error)]
 pub enum CoreError {
+    #[error("No verified threat list is available")]
+    NoVerifiedList,
+    #[error("The core is unavailable")]
+    Unavailable,
     #[error("the configuration is missing a path")]
     InvalidConfig,
     #[error("the published list could not be fetched")]

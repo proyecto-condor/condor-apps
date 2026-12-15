@@ -5,3 +5,9 @@
 /ios/build
 xcuserdata/
 *.xcuserstate
+
+/android/.gradle/
+/android/.kotlin/
+/android/**/build/
+/android/local.properties
+/android/.idea/

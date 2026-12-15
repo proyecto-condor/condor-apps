@@ -19,3 +19,9 @@ Implementations of the `condor-engine` ports. One module per port; each adapter 
 
 - **HTTP list source and Ed25519 verifier**: `condor-backend` does not distribute signed lists yet, and which bytes are signed is still open ([#3](https://github.com/proyecto-condor/condor-apps/issues/3)). Until then the apps ship [`tests/fixtures/lists/test-list.txt`](../../tests/fixtures/lists/test-list.txt), which holds only reserved `*.test` domains.
 - **HTTP signal sink**: `condor-backend` has no signals endpoint yet. `local_signal_sink` takes its place, so nothing leaves the device.
+
+HTTP candidate submission is a default `http` feature, enabled for iOS. The
+Android prototype builds with `--no-default-features`: it does not submit
+candidates and cannot cross-link the desktop OpenSSL dependency of native TLS.
+A build without HTTP rejects `Submission::Http` configuration explicitly; it
+never downgrades transport or silently queues an enabled HTTP submission.

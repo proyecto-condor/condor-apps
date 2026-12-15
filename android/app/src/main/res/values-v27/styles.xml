@@ -1,0 +1,5 @@
+<resources>
+    <style name="Theme.Condor" parent="Theme.Condor.Base">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

@@ -214,3 +214,18 @@ fn a_message_with_a_listed_link_is_junk_offline() {
         MessageVerdict::Allow
     );
 }
+
+#[cfg(not(feature = "http"))]
+#[test]
+fn builds_without_http_reject_submission_endpoints() {
+    let dir = fresh_dir("http-disabled");
+    let mut settings = config(&dir, Resolver::Upstream);
+    settings.submission = Submission::Http {
+        base_url: String::from("https://api.example.org"),
+    };
+    assert!(matches!(
+        CondorCore::start(settings),
+        Err(CoreError::InvalidConfig)
+    ));
+    std::fs::remove_dir_all(dir).unwrap();
+}

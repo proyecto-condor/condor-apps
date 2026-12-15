@@ -1,0 +1,36 @@
+name: android
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  vpn:
+    name: Android libraries · native bridge · lint · test · apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select runner JDK 17
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_17_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_17_X64/bin" >> "$GITHUB_PATH"
+      - name: Install Android build tools
+        run: sdkmanager "platforms;android-36" "build-tools;35.0.0" "ndk;29.0.14206865"
+      - name: Install pinned Rust toolchain and Android targets
+        run: |
+          rustup show active-toolchain
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - name: Check Android libraries
+        working-directory: android
+        run: ./gradlew --no-daemon :vpn:lintDebug :vpn:testDebugUnitTest :vpn:assembleDebug :core:lintDebug :core:testDebugUnitTest :core:assembleDebug :app:lintDebug :app:assembleDebug

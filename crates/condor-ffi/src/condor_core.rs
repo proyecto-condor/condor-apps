@@ -7,6 +7,7 @@ use condor_adapters::file_candidate_queue::FileCandidateQueue;
 use condor_adapters::file_list_source::FileListSource;
 use condor_adapters::file_list_store::FileListStore;
 use condor_adapters::file_seen_store::FileSeenStore;
+#[cfg(feature = "http")]
 use condor_adapters::http_candidate_sink::HttpCandidateSink;
 use condor_adapters::local_candidate_sink::LocalCandidateSink;
 use condor_adapters::local_signal_sink::LocalSignalSink;
@@ -31,6 +32,7 @@ type AppFilter = Filter<
 
 /// The sink the build chose: `condor-backend`, or mock mode's local count.
 enum AppSink {
+    #[cfg(feature = "http")]
     Http(HttpCandidateSink),
     Local(LocalCandidateSink),
 }
@@ -38,6 +40,7 @@ enum AppSink {
 impl CandidateSink for AppSink {
     fn submit(&mut self, source: CandidateSource, batch: &[Candidate]) -> Result<u32, SubmitError> {
         match self {
+            #[cfg(feature = "http")]
             Self::Http(sink) => sink.submit(source, batch),
             Self::Local(sink) => sink.submit(source, batch),
         }
@@ -83,7 +86,10 @@ impl CondorCore {
             config.utc_offset_seconds,
         );
         let sink = match config.submission {
+            #[cfg(feature = "http")]
             Submission::Http { base_url } => Some(AppSink::Http(HttpCandidateSink::new(&base_url))),
+            #[cfg(not(feature = "http"))]
+            Submission::Http { .. } => return Err(CoreError::InvalidConfig),
             Submission::Local => Some(AppSink::Local(LocalCandidateSink::default())),
             Submission::Off => None,
         };
