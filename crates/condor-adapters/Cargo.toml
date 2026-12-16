@@ -8,7 +8,14 @@ publish.workspace = true
 
 [dependencies]
 condor-engine = { path = "../condor-engine" }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
 ureq = { workspace = true }
+
+# The NDK ships no OpenSSL for native-tls to use: rustls with the Mozilla roots.
+[target.'cfg(target_os = "android")'.dependencies]
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"] }
 
 [dev-dependencies]
 condor-domain = { path = "../condor-domain" }

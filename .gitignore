@@ -5,3 +5,9 @@
 /ios/build
 xcuserdata/
 *.xcuserstate
+/android/.gradle
+/android/build
+/android/app/build
+/android/vpn/build
+/android/vpn/generated
+/android/local.properties

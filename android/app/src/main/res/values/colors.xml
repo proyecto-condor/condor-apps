@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="danger">#FFFF453A</color>
+    <color name="safe">#FF30D158</color>
+    <color name="secondary">#FF98989D</color>
+    <color name="surface">#12FFFFFF</color>
+    <color name="hairline">#14FFFFFF</color>
+    <color name="sheet">#FF1C1C1E</color>
+</resources>

@@ -14,3 +14,4 @@ Read them before touching their area. To propose one, copy the [template](0000-t
 | [0008](0008-ios-first-android-paused.md) | iOS first for now; Android paused | Accepted |
 | [0009](0009-ios-local-dns-packet-tunnel.md) | iOS blocks with a local DNS-only packet tunnel | Proposed |
 | [0010](0010-opt-in-contribution-of-rare-domains-and-sms-links.md) | Opt-in contribution of rare domains and SMS links | Accepted |
+| [0011](0011-android-local-vpn-app.md) | Android: a local VPN app in Kotlin | Proposed |
