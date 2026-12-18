@@ -41,7 +41,7 @@ targets:
       - Shared
       - path: Generated
         optional: true
-      - path: ../tests/fixtures/lists/test-list.txt
+      - path: ../data/threat-list.txt
         buildPhase: resources
       # Mock mode runs the core in the app, contribution included.
       - path: ../data/popular-domains.bin
@@ -86,7 +86,7 @@ targets:
       - Shared
       - path: Generated
         optional: true
-      - path: ../tests/fixtures/lists/test-list.txt
+      - path: ../data/threat-list.txt
         buildPhase: resources
       - path: ../data/popular-domains.bin
         buildPhase: resources
@@ -122,7 +122,7 @@ targets:
       - path: Shared/SharedFolder.swift
       - path: Generated
         optional: true
-      - path: ../tests/fixtures/lists/test-list.txt
+      - path: ../data/threat-list.txt
         buildPhase: resources
     dependencies:
       - framework: CondorCore.xcframework

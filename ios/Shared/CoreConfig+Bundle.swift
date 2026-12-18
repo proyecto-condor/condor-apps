@@ -11,7 +11,7 @@ extension CoreConfig {
         contributeBrowsing: Bool
     ) -> CoreConfig? {
         guard
-            let shipped = Bundle.main.url(forResource: "test-list", withExtension: "txt"),
+            let shipped = Bundle.main.url(forResource: "threat-list", withExtension: "txt"),
             let popular = Bundle.main.url(forResource: "popular-domains", withExtension: "bin")
         else {
             return nil

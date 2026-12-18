@@ -4,7 +4,7 @@ SMS/MMS filter extension (`ILMessageFilterExtension`, IdentityLookup). iOS gives
 
 - `MessageFilterExtension`: hands the message text to the core's `classifyMessageText`, which extracts the links (defanged forms included) and answers `junk` when one is on the list. Otherwise `none` (iOS shows the message normally).
 - Offline only. It never calls `deferQueryRequestToNetwork`: Apple's deferral would send the sender and the whole text to a server.
-- The list: the one the tunnel keeps in the App Group (read-only here), or the shipped `test-list.txt` if the tunnel never ran.
+- The list: the one the tunnel keeps in the App Group (read-only here), or the shipped `threat-list.txt` if the tunnel never ran.
 - Keeps nothing and logs no part of a message.
 
 ## Why it sends no links

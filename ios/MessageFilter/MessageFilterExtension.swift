@@ -20,7 +20,7 @@ extension MessageFilterExtension: ILMessageFilterQueryHandling {
     private func verdict(for body: String?) -> MessageVerdict {
         guard
             let body,
-            let shipped = Bundle.main.url(forResource: "test-list", withExtension: "txt")
+            let shipped = Bundle.main.url(forResource: "threat-list", withExtension: "txt")
         else {
             return .allow
         }

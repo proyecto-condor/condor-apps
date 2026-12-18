@@ -53,7 +53,7 @@
 
 **In progress** (open issues):
 
-- [#3](https://github.com/proyecto-condor/condor-apps/issues/3): signed lists. The Ed25519 verifier, the HTTP list source and the signed fixtures wait for the decision on which bytes are signed and the byte order of the `u64` hash. Until then the app ships [`tests/fixtures/lists/test-list.txt`](tests/fixtures/lists/test-list.txt) (four reserved `*.test` domains): it blocks nothing real.
+- [#3](https://github.com/proyecto-condor/condor-apps/issues/3): signed lists. The Ed25519 verifier, the HTTP list source and the signed fixtures wait for the decision on which bytes are signed and the byte order of the `u64` hash. Until then the apps ship [`data/threat-list.txt`](data/threat-list.txt), the confirmed threats of `condor-datos`, which only a new release updates.
 - [#2](https://github.com/proyecto-condor/condor-apps/issues/2): workspace and `condor-domain`. `ListDelta::apply`, the workspace dependency test and the benchmark are the remaining items.
 - [#8](https://github.com/proyecto-condor/condor-apps/issues/8): iOS validation on a device.
 

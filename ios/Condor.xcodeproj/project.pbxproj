@@ -9,7 +9,7 @@
 /* Begin PBXBuildFile section */
 		058513A05DC0D3A85140D8F0 /* PowerButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D42531AAC7314CC29DF6A10 /* PowerButton.swift */; };
 		05EB1EB2155ADAA7BB974E81 /* CondorCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4166E1569E24F28C00565228 /* CondorCore.swift */; };
-		07662A6655AD16364A6345B7 /* test-list.txt in Resources */ = {isa = PBXBuildFile; fileRef = CF395C04F391A25F9BF87F69 /* test-list.txt */; };
+		07662A6655AD16364A6345B7 /* threat-list.txt in Resources */ = {isa = PBXBuildFile; fileRef = CF395C04F391A25F9BF87F69 /* threat-list.txt */; };
 		0A8BD3819BB3BE61E0681836 /* CondorCore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4166E1569E24F28C00565228 /* CondorCore.swift */; };
 		13CBC41FE5FF327931078BAD /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1645366A7F89DEBBB820C3C4 /* Localizable.xcstrings */; };
 		146BEE115A3382C097DB7797 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1A8A1050C1BCA9FC3671873 /* NetworkExtension.framework */; };
@@ -35,13 +35,13 @@
 		6AE5977FE6D3E9C5DAC2B9D1 /* NetworkExtension.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D1A8A1050C1BCA9FC3671873 /* NetworkExtension.framework */; };
 		6B7F312D83EA80058A69731E /* CoreConfig+Bundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED1F3D1E6696C046EC4014B9 /* CoreConfig+Bundle.swift */; };
 		6C3E89489F59EC7E4784C3F7 /* Security.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A8A226ABA42EDFEFDC47DAE9 /* Security.framework */; };
-		703E903D5F8EB181B69FE201 /* test-list.txt in Resources */ = {isa = PBXBuildFile; fileRef = CF395C04F391A25F9BF87F69 /* test-list.txt */; };
+		703E903D5F8EB181B69FE201 /* threat-list.txt in Resources */ = {isa = PBXBuildFile; fileRef = CF395C04F391A25F9BF87F69 /* threat-list.txt */; };
 		717BB7F23D4BC625B447CF27 /* MockMarker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B713BB784D674FA26360B67B /* MockMarker.swift */; };
 		74A8ED2980623AB4EA1CEEFC /* PacketTunnel.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 002AE660DA3C0B9245CDA1C5 /* PacketTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		7FE05417B0DD44459230A41D /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 1645366A7F89DEBBB820C3C4 /* Localizable.xcstrings */; };
 		80D78B8E5FC1BE134756075D /* popular-domains.bin in Resources */ = {isa = PBXBuildFile; fileRef = 15DC99673E67EBC744F4F785 /* popular-domains.bin */; };
 		812FD8C541724F866855DC41 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = CE7C095D9263A347A44FE017 /* README.md */; };
-		98CA31AAC895DCDFF13EED81 /* test-list.txt in Resources */ = {isa = PBXBuildFile; fileRef = CF395C04F391A25F9BF87F69 /* test-list.txt */; };
+		98CA31AAC895DCDFF13EED81 /* threat-list.txt in Resources */ = {isa = PBXBuildFile; fileRef = CF395C04F391A25F9BF87F69 /* threat-list.txt */; };
 		99C9D9B4C09399F6071AD4EA /* BlockedSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC460F4636C7CDF0ADA8F1F1 /* BlockedSheet.swift */; };
 		A02DAE08468E2B12B6304287 /* README.md in Resources */ = {isa = PBXBuildFile; fileRef = 228DCF1304B5270C1F578224 /* README.md */; };
 		A64DC31964B744E369973DB7 /* IdentityLookup.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2C24AB96162670C990FDAFB4 /* IdentityLookup.framework */; };
@@ -141,7 +141,7 @@
 		BA4C824484FCCC3BEE3C1AC1 /* AppEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppEnvironment.swift; sourceTree = "<group>"; };
 		C80491998947201D4C22AF3F /* Glass.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glass.swift; sourceTree = "<group>"; };
 		CE7C095D9263A347A44FE017 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
-		CF395C04F391A25F9BF87F69 /* test-list.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "test-list.txt"; sourceTree = "<group>"; };
+		CF395C04F391A25F9BF87F69 /* threat-list.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "threat-list.txt"; sourceTree = "<group>"; };
 		D0F26DB6D3C91CAFB1AA2DE7 /* MockProtection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MockProtection.swift; sourceTree = "<group>"; };
 		D153CBB7FE40A7BC4E585E0E /* CondorApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CondorApp.swift; sourceTree = "<group>"; };
 		D1A8A1050C1BCA9FC3671873 /* NetworkExtension.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = NetworkExtension.framework; path = System/Library/Frameworks/NetworkExtension.framework; sourceTree = SDKROOT; };
@@ -300,7 +300,6 @@
 		8AAA29D00D21E1E9ABA40021 /* lists */ = {
 			isa = PBXGroup;
 			children = (
-				CF395C04F391A25F9BF87F69 /* test-list.txt */,
 			);
 			path = lists;
 			sourceTree = "<group>";
@@ -309,6 +308,7 @@
 			isa = PBXGroup;
 			children = (
 				15DC99673E67EBC744F4F785 /* popular-domains.bin */,
+				CF395C04F391A25F9BF87F69 /* threat-list.txt */,
 			);
 			path = data;
 			sourceTree = "<group>";
@@ -505,7 +505,7 @@
 				13CBC41FE5FF327931078BAD /* Localizable.xcstrings in Resources */,
 				812FD8C541724F866855DC41 /* README.md in Resources */,
 				80D78B8E5FC1BE134756075D /* popular-domains.bin in Resources */,
-				07662A6655AD16364A6345B7 /* test-list.txt in Resources */,
+				07662A6655AD16364A6345B7 /* threat-list.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -514,7 +514,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				52DF80DEAAF8AE4AB989D545 /* README.md in Resources */,
-				703E903D5F8EB181B69FE201 /* test-list.txt in Resources */,
+				703E903D5F8EB181B69FE201 /* threat-list.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -525,7 +525,7 @@
 				7FE05417B0DD44459230A41D /* Localizable.xcstrings in Resources */,
 				A02DAE08468E2B12B6304287 /* README.md in Resources */,
 				D6267DDA119192E29D18185D /* popular-domains.bin in Resources */,
-				98CA31AAC895DCDFF13EED81 /* test-list.txt in Resources */,
+				98CA31AAC895DCDFF13EED81 /* threat-list.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
