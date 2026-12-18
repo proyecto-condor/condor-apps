@@ -156,10 +156,11 @@ where
         let written = match check_domain(&snapshot.list, query.name()) {
             Verdict::Block { listed } => {
                 record_block(&mut self.signals, &self.clock, listed);
-                self.blocked.record(self.local_seconds());
                 if let Ok(site) = Domain::parse(query.name()) {
                     self.notices.record(&site, self.clock.unix_seconds());
-                    self.recent.record(site, self.local_seconds());
+                    if self.recent.record(site, self.local_seconds()) {
+                        self.blocked.record(self.local_seconds());
+                    }
                 }
                 query.write_nxdomain(&mut answer)
             }
@@ -488,7 +489,7 @@ mod tests {
         filter.handle(&packet("pagos-banco.test"));
         assert_eq!(filter.sync(), Err(CoreError::SignalsNotSent));
         assert_eq!(rcode(&filter.handle(&packet("pagos-banco.test"))), 3);
-        assert_eq!(filter.status().blocked_today, 2);
+        assert_eq!(filter.status().blocked_today, 1);
     }
 
     #[test]

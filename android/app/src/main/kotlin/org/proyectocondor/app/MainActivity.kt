@@ -60,6 +60,7 @@ class MainActivity : Activity() {
             answeredAt = SystemClock.elapsedRealtime()
             render()
         }
+        bringBack()
         handler.post(watch)
     }
 
@@ -68,6 +69,16 @@ class MainActivity : Activity() {
         receiver?.let(::unregisterReceiver)
         receiver = null
         super.onPause()
+    }
+
+    /**
+     * The person left protection on but the service may be gone: some phones don't start it after
+     * a restart, or close it. Starting a running one changes nothing.
+     */
+    private fun bringBack() {
+        val wanted = Flag.protection(this)
+        if (!wanted.isOn) return
+        if (VpnService.prepare(this) == null) CondorVpnService.turnOn(this) else wanted.isOn = false
     }
 
     /** On if the service answered lately; coming up while the person wants it and it has not. */
