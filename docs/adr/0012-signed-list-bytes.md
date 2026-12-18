@@ -24,6 +24,7 @@ except 21c6f7b83cb58bdb
 - `block` lines and then `except` lines, each group ascending and without repeats.
 - A hash is the 16 lowercase hex digits of the big-endian `u64` (CO-3, DI-2); `version` and `published` are decimal.
 - The signature is detached: the 64 bytes of Ed25519 over those bytes. The first line names the format, so a signature of anything else does not verify as a list.
+- The app takes a list only if its `version` is greater than the one it holds: an earlier list is authentically signed too.
 - A delta carries no signature of its own: the app applies it, rebuilds these bytes and verifies the signature of the new version.
 - Over JSON, hashes travel as hex strings. A `u64` does not fit a JSON number: `15712222435864070759` reads as `15712222435864070000` in JavaScript.
 

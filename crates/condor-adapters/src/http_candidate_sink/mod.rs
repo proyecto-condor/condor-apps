@@ -6,14 +6,14 @@ use std::time::Duration;
 
 use condor_engine::{Candidate, CandidateSink, CandidateSource, SubmitError};
 use ureq::Agent;
-use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
+use ureq::tls::TlsConfig;
 
 const PATH: &str = "/ingestion/submit-candidates";
 const TIMEOUT: Duration = Duration::from_secs(15);
 const TOO_MANY_REQUESTS: u16 = 429;
 
-/// `POST {base}/ingestion/submit-candidates` on `condor-backend`, JSON, no credentials, TLS
-/// through the platform's own trust store. Never logs what it sends.
+/// `POST {base}/ingestion/submit-candidates` on `condor-backend`, JSON, no credentials, over
+/// TLS (see `tls`). Never logs what it sends.
 pub struct HttpCandidateSink {
     url: String,
     agent: Agent,
@@ -22,12 +22,8 @@ pub struct HttpCandidateSink {
 impl HttpCandidateSink {
     /// `base` comes from the build (`CONDOR_API_BASE`), e.g. `https://api.example.org`.
     pub fn new(base: &str) -> Self {
-        let tls = TlsConfig::builder()
-            .provider(TlsProvider::NativeTls)
-            .root_certs(RootCerts::PlatformVerifier)
-            .build();
         let agent = Agent::config_builder()
-            .tls_config(tls)
+            .tls_config(tls())
             .timeout_global(Some(TIMEOUT))
             .http_status_as_error(false)
             .user_agent("condor-mobile")
@@ -38,6 +34,25 @@ impl HttpCandidateSink {
             agent,
         }
     }
+}
+
+/// The platform's TLS and trust store.
+#[cfg(not(target_os = "android"))]
+fn tls() -> TlsConfig {
+    TlsConfig::builder()
+        .provider(ureq::tls::TlsProvider::NativeTls)
+        .root_certs(ureq::tls::RootCerts::PlatformVerifier)
+        .build()
+}
+
+/// rustls with the roots shipped in the library: Android's trust store is only reachable from Java.
+#[cfg(target_os = "android")]
+// ring is deprecated for lacking post-quantum, but aws-lc adds 1.4 MB per processor to the app.
+#[allow(deprecated)]
+fn tls() -> TlsConfig {
+    // ureq takes the process's provider; an error only means one is already set.
+    let _ = rustls::crypto::ring::default_provider().install_default();
+    TlsConfig::default()
 }
 
 impl CandidateSink for HttpCandidateSink {

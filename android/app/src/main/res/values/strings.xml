@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cóndor</string>
+    <string name="state_on">Protección activa</string>
+    <string name="state_off">Protección desactivada</string>
+    <string name="state_connecting">Activando</string>
+    <string name="action_turn_on">Activar protección</string>
+    <string name="action_turn_off">Desactivar protección</string>
+    <string name="status_blocked_today">Bloqueados hoy</string>
+    <string name="status_last_block">Último bloqueo</string>
+    <string name="status_last_sync">Lista actualizada</string>
+    <string name="status_no_list">Pendiente</string>
+    <string name="status_version">Versión %1$d</string>
+    <string name="settings_title">Ajustes</string>
+    <string name="settings_close">Cerrar</string>
+    <string name="settings_browsing_title">Enviar sitios nuevos para revisión</string>
+    <string name="settings_browsing_detail">Solo dominios poco comunes, nunca la dirección completa</string>
+    <string name="ago_now">ahora</string>
+    <string name="ago_minutes">hace %1$d min</string>
+    <string name="ago_hours">hace %1$d h</string>
+</resources>
