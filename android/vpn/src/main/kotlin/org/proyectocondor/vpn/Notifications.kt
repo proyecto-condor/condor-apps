@@ -7,7 +7,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
 
-/** Both notifications are local: posted on the phone, by the phone. Nothing is sent. */
+/** Every notification is local: posted on the phone, by the phone. Nothing is sent. */
 internal class Notifications(private val context: Context) {
     private val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     private var blocks = 0
@@ -16,6 +16,14 @@ internal class Notifications(private val context: Context) {
     fun protection(): Notification =
         builder("protection", R.string.channel_protection, high = false)
             .setContentTitle(context.getString(R.string.notification_protection_title))
+            .setOngoing(true)
+            .build()
+
+    /** Takes the place of the one above while the tunnel is down and being tried again. */
+    fun interrupted(): Notification =
+        builder("protection", R.string.channel_protection, high = false)
+            .setContentTitle(context.getString(R.string.notification_interrupted_title))
+            .setContentText(context.getString(R.string.notification_interrupted_body))
             .setOngoing(true)
             .build()
 
