@@ -17,5 +17,5 @@ Implementations of the `condor-engine` ports. One module per port; each adapter 
 
 ## Not built yet, and why
 
-- **HTTP list source and Ed25519 verifier**: `condor-backend` does not distribute signed lists yet, and which bytes are signed is still open ([#3](https://github.com/proyecto-condor/condor-apps/issues/3)). Until then the apps ship [`tests/fixtures/lists/test-list.txt`](../../tests/fixtures/lists/test-list.txt), which holds only reserved `*.test` domains.
+- **HTTP list source and Ed25519 verifier**: `condor-backend` does not distribute signed lists yet, and which bytes are signed is still open ([#3](https://github.com/proyecto-condor/condor-apps/issues/3)). Until then the apps ship [`data/threat-list.txt`](../../data/threat-list.txt) ([details](../../data/README.md)).
 - **HTTP signal sink**: `condor-backend` has no signals endpoint yet. `local_signal_sink` takes its place, so nothing leaves the device.

@@ -48,7 +48,7 @@ mod tests {
     );
 
     #[test]
-    fn reads_the_test_list_the_apps_ship() {
+    fn reads_the_test_list() {
         let snapshot = FileListSource::new(TEST_LIST).fetch().unwrap();
         assert_eq!(snapshot.version, 1);
         assert_eq!(snapshot.list.blocked_count(), 4);
@@ -72,6 +72,23 @@ mod tests {
             checked += 1;
         }
         assert_eq!(checked, 4);
+    }
+
+    #[test]
+    fn the_shipped_list_blocks_the_test_domains_and_no_official_one() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/threat-list.txt");
+        let snapshot = FileListSource::new(path).fetch().unwrap();
+        // Phones that stored the test list, version 1, must take this one.
+        assert!(snapshot.replaces(Some(1)));
+        let blocked = |name| {
+            let domain = Domain::parse(name).unwrap();
+            snapshot.list.is_blocked(DomainHash::from(&domain))
+        };
+        assert!(blocked("pagos-banco.test"));
+        assert!(blocked("registrocivil-gob.com"));
+        for official in ["bancolombia.com", "registrocivil.gob.ec", "vercel.app"] {
+            assert!(!blocked(official), "{official}");
+        }
     }
 
     #[test]

@@ -26,4 +26,4 @@
 
 - Resuming Android (ADR 0008) is the owner's call; merging this app is that call.
 - The bundled roots age with the dependency; an update brings new ones.
-- Until signed lists exist (`condor-backend`), the app ships the four reserved test domains and blocks nothing real.
+- Until signed lists exist (`condor-backend`), the app ships the confirmed threats of `condor-datos` ([`data/`](../../data/README.md)).

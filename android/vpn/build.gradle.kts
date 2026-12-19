@@ -24,7 +24,6 @@ android {
         kotlin.srcDir("generated/kotlin")
         jniLibs.srcDir("generated/jniLibs")
         // The same list and popular-domains file iOS ships.
-        assets.srcDir("../../tests/fixtures/lists")
         assets.srcDir("../../data")
     }
 

@@ -14,7 +14,7 @@ internal fun coreConfig(context: Context): CoreConfig {
     val apiBase = BuildConfig.CONDOR_API_BASE
     return CoreConfig(
         listPath = File(kept, "list").path,
-        sourcePath = File(shipped, "test-list.txt").path,
+        sourcePath = File(shipped, "threat-list.txt").path,
         resolver = Resolver.UPSTREAM,
         utcOffsetSeconds = TimeZone.getDefault().getOffset(System.currentTimeMillis()) / 1_000,
         sharedFolder = kept.path,
@@ -32,7 +32,7 @@ private fun shippedFolder(context: Context): File {
         context.filesDir.listFiles { file -> file.name.startsWith("shipped-") }
             ?.forEach { it.deleteRecursively() }
         val partial = File(context.filesDir, "shipped-partial").apply { mkdirs() }
-        for (name in listOf("test-list.txt", "popular-domains.bin")) {
+        for (name in listOf("threat-list.txt", "popular-domains.bin")) {
             context.assets.open(name).use { input ->
                 File(partial, name).outputStream().use { input.copyTo(it) }
             }
