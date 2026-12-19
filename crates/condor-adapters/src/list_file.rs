@@ -80,7 +80,26 @@ fn hash(hex: &str) -> Option<DomainHash> {
 mod tests {
     #![allow(clippy::unwrap_used)]
 
+    use condor_domain::Domain;
+    use ed25519_dalek::{Signature, VerifyingKey};
+
     use super::*;
+
+    // The shared vector of ADR 0012; its key pair is TEST 1 of RFC 8032.
+    const SIGNED: &[u8] = include_bytes!("../../../tests/fixtures/signed-list/list.txt");
+    const SIGNATURE: &str = include_str!("../../../tests/fixtures/signed-list/list.sig");
+    const PUBLIC_KEY: &str = "d75a980182b10ab7d54bfed3c964073a0ee172f3daa62325af021a68f707511a";
+
+    fn bytes<const N: usize>(hex: &str) -> [u8; N] {
+        std::array::from_fn(|i| u8::from_str_radix(&hex.trim()[2 * i..2 * i + 2], 16).unwrap())
+    }
+
+    fn verifies(list: &[u8], signature: [u8; 64]) -> bool {
+        VerifyingKey::from_bytes(&bytes(PUBLIC_KEY))
+            .unwrap()
+            .verify_strict(list, &Signature::from_bytes(&signature))
+            .is_ok()
+    }
 
     fn snapshot() -> ListSnapshot {
         ListSnapshot {
@@ -108,6 +127,37 @@ mod tests {
     fn reads_comments_and_blank_lines() {
         let text = "condor-list 1\nversion 3\npublished 1797120000\n\n# x\nblock 0000000000000001\nblock 9794031845134fdb\nexcept ffffffffffffffff\n";
         assert_eq!(parsed(text), Some(snapshot()));
+    }
+
+    /// What gets signed is, byte for byte, what the app writes.
+    #[test]
+    fn writes_the_signed_bytes_of_the_shared_vector() {
+        let snapshot = read(SIGNED).unwrap().unwrap();
+        let mut written = Vec::new();
+        write(&snapshot, &mut written).unwrap();
+        assert_eq!(written, SIGNED);
+
+        let hash = |name| DomainHash::from(&Domain::parse(name).unwrap());
+        assert!(snapshot.list.is_blocked(hash("bancolombia-seguridad.test")));
+        assert!(snapshot.list.is_blocked(hash("pagos-banco.test")));
+        assert_eq!(
+            snapshot.list.exceptions(),
+            [hash("oficial.pagos-banco.test")]
+        );
+    }
+
+    #[test]
+    fn the_shared_signature_verifies_only_as_published() {
+        let signature: [u8; 64] = bytes(SIGNATURE);
+        assert!(verifies(SIGNED, signature));
+
+        let mut altered = SIGNED.to_vec();
+        altered[SIGNED.len() - 2] ^= 1;
+        assert!(!verifies(&altered, signature));
+
+        let mut forged = signature;
+        forged[0] ^= 1;
+        assert!(!verifies(SIGNED, forged));
     }
 
     #[test]

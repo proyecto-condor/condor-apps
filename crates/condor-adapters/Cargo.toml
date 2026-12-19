@@ -19,6 +19,8 @@ ureq = { version = "3", default-features = false, features = ["rustls-no-provide
 
 [dev-dependencies]
 condor-domain = { path = "../condor-domain" }
+# Checks the shared signed-list vector (ADR 0012).
+ed25519-dalek = "3"
 
 [lints]
 workspace = true

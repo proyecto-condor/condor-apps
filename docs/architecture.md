@@ -7,7 +7,7 @@ Cóndor on the phone: a **Rust core** that decides and **thin native layers** (K
 | Part | State |
 |---|---|
 | `condor-domain`, `condor-dns` | Implemented and tested. |
-| `condor-engine` | `check_domain`, `record_block`, `flush_signals`, `sync_list` (whole lists), `contribute_visit`, `submit_candidates` and `classify_message` implemented. No signature verification yet: the signed bytes are undecided ([#3](https://github.com/proyecto-condor/condor-apps/issues/3)). |
+| `condor-engine` | `check_domain`, `record_block`, `flush_signals`, `sync_list` (whole lists), `contribute_visit`, `submit_candidates` and `classify_message` implemented. No signature verification yet: the signed bytes are proposed in [ADR 0012](adr/0012-signed-list-bytes.md). |
 | `condor-adapters` | File list store, bundled-file list source, local signal sink, candidate queue, seen store, HTTP candidate sink (`ureq`, platform TLS) and local candidate sink, system clock, each with a fake. No HTTP list source or signal sink: `condor-backend` has no list or signals endpoint yet. |
 | `condor-ffi` | UniFFI API (`CondorCore`) and composition root; IP/UDP framing for the tunnel. |
 | `ios/` | App + `PacketTunnel` + `MessageFilter` extensions. Built and UI-tested in the simulator in mock mode; not yet run on an iPhone ([ADR 0009](adr/0009-ios-local-dns-packet-tunnel.md)). |
