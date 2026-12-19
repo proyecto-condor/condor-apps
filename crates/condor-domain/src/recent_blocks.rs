@@ -5,6 +5,8 @@ use crate::Domain;
 const SECONDS_PER_DAY: i64 = 86_400;
 /// The screen lists today's blocks; more than this in one day is not a list anyone reads.
 const CAPACITY: usize = 50;
+/// A browser asks for one name several times over (A, AAAA, retries): that is one block.
+const SAME_VISIT_SECONDS: i64 = 60;
 
 /// The sites blocked during the current local day, newest last, for the person to see on
 /// their own phone. Only listed (blocked) names, never an allowed one; kept in memory and
@@ -16,12 +18,20 @@ pub struct RecentBlocks {
 }
 
 impl RecentBlocks {
-    pub fn record(&mut self, name: Domain, local_seconds: i64) {
+    /// False if this block belongs to a visit already recorded.
+    pub fn record(&mut self, name: Domain, local_seconds: i64) -> bool {
         self.roll(local_seconds);
+        let repeated = self.blocks.iter().any(|(known, at)| {
+            known == &name && local_seconds.saturating_sub(*at) < SAME_VISIT_SECONDS
+        });
+        if repeated {
+            return false;
+        }
         self.blocks.push_back((name, local_seconds));
         while self.blocks.len() > CAPACITY {
             self.blocks.pop_front();
         }
+        true
     }
 
     /// Today's, newest first, with their local time.
@@ -66,6 +76,16 @@ mod tests {
         assert_eq!(recent.today(NOON + SECONDS_PER_DAY).count(), 0);
         recent.record(domain("c.test"), NOON + SECONDS_PER_DAY);
         assert_eq!(recent.today(NOON + SECONDS_PER_DAY).count(), 1);
+    }
+
+    #[test]
+    fn counts_the_repeated_queries_of_one_visit_once() {
+        let mut recent = RecentBlocks::default();
+        assert!(recent.record(domain("a.test"), NOON));
+        assert!(!recent.record(domain("a.test"), NOON + 59));
+        assert!(recent.record(domain("b.test"), NOON + 59));
+        assert!(recent.record(domain("a.test"), NOON + 60));
+        assert_eq!(recent.today(NOON + 60).count(), 3);
     }
 
     #[test]

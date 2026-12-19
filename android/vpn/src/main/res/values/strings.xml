@@ -4,6 +4,8 @@
     <string name="channel_protection">Protección</string>
     <string name="channel_blocks">Sitios bloqueados</string>
     <string name="notification_protection_title">Protección activa</string>
+    <string name="notification_interrupted_title">Protección interrumpida</string>
+    <string name="notification_interrupted_body">Cóndor está intentando activarla de nuevo.</string>
     <string name="notification_blocked_title">Sitio bloqueado</string>
     <string name="notification_blocked_body">%1$s\nCóndor lo detuvo antes de que abriera.</string>
 </resources>

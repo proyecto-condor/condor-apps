@@ -6,6 +6,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.VpnService
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
+import android.os.SystemClock
 import android.system.OsConstants
 import android.util.Log
 import java.io.IOException
@@ -26,6 +29,12 @@ class CondorVpnService : VpnService() {
     private var syncing: ScheduledExecutorService? = null
     private var listener: BroadcastReceiver? = null
     private val notifications by lazy { Notifications(this) }
+    private val handler = Handler(Looper.getMainLooper())
+    private val retry = Runnable { startUp() }
+    private val broken = Runnable { tunnelBroke() }
+    private var retrying = false
+    private var failures = 0
+    private var startedAt = 0L
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
@@ -34,12 +43,14 @@ class CondorVpnService : VpnService() {
             // Our own start, a restart by the system, or Android's "always-on VPN".
             else -> startUp()
         }
-        if (tunnel == null) stopSelf(startId)
-        return if (tunnel == null) START_NOT_STICKY else START_STICKY
+        val wanted = tunnel != null || retrying
+        if (!wanted) stopSelf(startId)
+        return if (wanted) START_STICKY else START_NOT_STICKY
     }
 
     /** Another VPN took over, or the person removed the permission. */
     override fun onRevoke() {
+        Log.i(TAG, "revoked by the system")
         Flag.protection(this).isOn = false
         shutDown()
         stopSelf()
@@ -51,7 +62,11 @@ class CondorVpnService : VpnService() {
     }
 
     private fun startUp() {
-        startForeground(PROTECTION_ID, notifications.protection())
+        handler.removeCallbacks(retry)
+        startForeground(
+            PROTECTION_ID,
+            if (retrying) notifications.interrupted() else notifications.protection(),
+        )
         if (tunnel != null) return
         if (prepare(this) != null) {
             Flag.protection(this).isOn = false
@@ -60,20 +75,42 @@ class CondorVpnService : VpnService() {
         try {
             val started = CondorCore.start(coreConfig(this))
             core = started
-            val descriptor = establish() ?: return shutDown()
+            val descriptor = establish() ?: return interrupted()
             val resolver = Upstream(this).also { upstream = it }
             tunnel = Tunnel(descriptor, started, resolver, notifications::blocked) {
-                mainExecutorCompat { onRevoke() }
+                handler.post(broken)
             }.also { it.start() }
+            startedAt = SystemClock.elapsedRealtime()
+            retrying = false
+            startForeground(PROTECTION_ID, notifications.protection())
             listener = StatusChannel.onAsk(this) { report() }
             startSyncing(started)
         } catch (error: CoreException) {
             Log.e(TAG, "core did not start: ${error.message}")
-            shutDown()
+            interrupted()
         } catch (error: IOException) {
             Log.e(TAG, "core files: ${error.message}")
-            shutDown()
+            interrupted()
         }
+    }
+
+    private fun tunnelBroke() {
+        if (SystemClock.elapsedRealtime() - startedAt > STABLE_MILLIS) failures = 0
+        interrupted()
+    }
+
+    /**
+     * The person still wants protection: the phone goes back to its normal DNS and the tunnel is
+     * tried again, waiting longer each time. Android can drop a VPN for reasons that pass.
+     */
+    private fun interrupted() {
+        release()
+        retrying = true
+        startForeground(PROTECTION_ID, notifications.interrupted())
+        val wait = (FIRST_RETRY_MILLIS shl failures.coerceAtMost(6)).coerceAtMost(LAST_RETRY_MILLIS)
+        failures++
+        Log.w(TAG, "interrupted, trying again in ${wait / 1_000} s")
+        handler.postDelayed(retry, wait)
     }
 
     private fun establish() = Builder()
@@ -134,11 +171,15 @@ class CondorVpnService : VpnService() {
 
     private fun shutDown() {
         release()
+        retrying = false
+        failures = 0
         @Suppress("DEPRECATION") // The replacement needs Android 7.
         stopForeground(true)
     }
 
     private fun release() {
+        handler.removeCallbacks(retry)
+        handler.removeCallbacks(broken)
         listener?.let(::unregisterReceiver)
         listener = null
         syncing?.shutdownNow()
@@ -156,10 +197,6 @@ class CondorVpnService : VpnService() {
         core = null
     }
 
-    private fun mainExecutorCompat(task: () -> Unit) {
-        android.os.Handler(android.os.Looper.getMainLooper()).post(task)
-    }
-
     companion object {
         /** RFC 2544 benchmarking range: never a real host on the person's network. */
         internal const val RESOLVER = "198.18.0.1"
@@ -167,6 +204,10 @@ class CondorVpnService : VpnService() {
         private const val TAG = "condor-mobile"
         private const val PROTECTION_ID = 1
         private const val SYNC_HOURS = 1L
+        private const val FIRST_RETRY_MILLIS = 1_000L
+        private const val LAST_RETRY_MILLIS = 60_000L
+        /** A tunnel that lasted this long starts the waits over. */
+        private const val STABLE_MILLIS = 60_000L
         private const val ACTION_STOP = "org.proyectocondor.vpn.STOP"
         private const val ACTION_CONTRIBUTION = "org.proyectocondor.vpn.CONTRIBUTION"
 
